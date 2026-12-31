@@ -1,0 +1,11 @@
+.venv/
+kit/
+kit-new-*/
+backup/
+state/
+install.json
+tools/x/registry.json
+tools/x/bin/
+tools/x/x-profile.ps1
+tools/x/COMMANDS.md
+__pycache__/

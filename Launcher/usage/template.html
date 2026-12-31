@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>การใช้คำสั่ง x</title>
+<style>
+:root{color-scheme:light;--bg:#f4f5f7;--card:#fff;--ink:#16191d;--mute:#5b636e;--line:#dde1e6;--soft:#eef1f4;--accent:#1f5fae;--warn:#8a5200;--warnbg:#fff3dc;
+--xsuperagent:#2a78d6;--xprojectmanager:#eb6834;--xresearch:#1baf7a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#14171b;--card:#1d2126;--ink:#eceff2;--mute:#a4adb8;--line:#343a42;--soft:#272c33;--accent:#86b6ef;--warn:#f3c678;--warnbg:#3a2d14;--xsuperagent:#3987e5;--xprojectmanager:#d95926;--xresearch:#199e70}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#14171b;--card:#1d2126;--ink:#eceff2;--mute:#a4adb8;--line:#343a42;--soft:#272c33;--accent:#86b6ef;--warn:#f3c678;--warnbg:#3a2d14;--xsuperagent:#3987e5;--xprojectmanager:#d95926;--xresearch:#199e70}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI","Leelawadee UI","Noto Sans Thai",Tahoma,sans-serif}
+.wrap{max-width:1480px;margin:0 auto;padding:20px 24px 48px}
+header{display:flex;gap:16px;align-items:flex-start;justify-content:space-between}
+header button{white-space:nowrap;flex:none}
+h1{font-size:26px;line-height:1.3;margin:0}h2{font-size:21px;line-height:1.4;margin:0 0 4px}h3{font-size:16px;margin:0 0 8px}
+p{margin:0 0 8px;max-width:150ch}.mute{color:var(--mute);font-size:14px}
+section{margin-top:36px}
+button,select,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:6px 12px}
+button{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible,.day:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 0;margin-top:12px;border-bottom:1px solid var(--line)}
+.bar input{flex:1 1 220px;min-width:0}.bar select{flex:0 1 230px;min-width:0}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.seg button{border:0;border-radius:0;min-height:38px;white-space:nowrap}.seg button[aria-pressed=true]{background:var(--accent);color:var(--card)}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.kpi b{display:block;font-size:28px;line-height:1.25;font-weight:600}
+.short{margin-top:20px;display:grid;gap:12px}.short>div{display:grid;grid-template-columns:290px minmax(0,1fr);gap:2px 16px}.short p{margin:0;font-size:17px;font-weight:600;max-width:none}.short .mute{line-height:27px}
+.full{color:var(--mute);font-size:13px;font-weight:400}.sub,.cols{display:none}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 18px;margin:8px 0 0}dt{font-weight:600;color:var(--ink)}dd{margin:0;max-width:110ch}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.stack{margin-top:16px}.answer{font-size:17px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{padding:0;white-space:nowrap}th button{border:0;background:none;width:100%;text-align:inherit;font-weight:600;color:var(--mute);padding:8px 10px;border-radius:0}
+th[aria-sort] button{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.total td{background:var(--soft);font-weight:600}
+tr:last-child td{border-bottom:0}
+.name{overflow-wrap:anywhere;min-width:130px;max-width:420px}.nw{white-space:nowrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-bottom:14px}
+.head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}.head h3{margin:0}
+.chart{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 8px}
+.y{position:relative;height:220px;font-size:13px;color:var(--mute);text-align:right}.y span{display:block;height:0;visibility:hidden}
+.y i{position:absolute;right:0;font-style:normal;transform:translateY(-50%);white-space:nowrap}
+.plot{position:relative;height:220px;display:flex;align-items:stretch;border-bottom:1px solid var(--mute)}
+.grid{position:absolute;left:0;right:0;border-top:1px solid var(--line)}
+.day{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column-reverse;align-items:center}
+.day:hover,.day:focus{background:var(--soft)}.day div{width:76%;max-width:48px;border-top:2px solid var(--card);flex:none}.day div:last-child{border-radius:5px 5px 0 0}
+.x{grid-column:2;display:flex;font-size:13px;color:var(--mute);height:24px}.x span{flex:1 1 0;min-width:0;display:flex;justify-content:center;white-space:nowrap}.x span:last-child{justify-content:flex-end}
+#tip{position:absolute;z-index:9;pointer-events:none;background:var(--ink);color:var(--card);padding:8px 11px;border-radius:8px;font-size:14px;max-width:260px;display:none}
+.r{display:grid;grid-template-columns:130px minmax(0,1fr) auto;gap:4px 10px;align-items:center;font-size:14px;margin:6px 0}
+.track{height:14px}.fill{height:100%;border-radius:0 3px 3px 0;min-width:1px}
+.note{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:10px 14px;margin:16px 0 0}
+.few{color:var(--warn);font-weight:600}
+.more{margin-top:10px}details summary{cursor:pointer;padding:8px 0}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:16px}
+[hidden]{display:none!important}
+.wrap.first>:not(header):not(#first):not(footer),.first footer>:not(#health){display:none}#first{margin-top:24px}#first ul{margin:0;padding-left:22px}#firstfit .card{background:var(--soft)}
+@media (max-width:1100px){.two,.three{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){.wrap{padding:14px 14px 36px}h1{font-size:21px;overflow-wrap:anywhere}.bar{position:static}.bar input,.bar select{flex:1 1 100%}.bar .seg{width:100%}.bar .seg button{flex:1}
+.kpi{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kpi b{font-size:21px}
+.bar #cmd{display:grid;grid-template-columns:1fr 1fr}.short>div{grid-template-columns:minmax(0,1fr)}.short p{font-size:14.5px;line-height:1.5}.short .mute{line-height:1.4}
+table{font-size:14px}th button,td{padding:7px 6px}.full{display:block;font-size:12px}.cols{display:inline-block;margin:10px 8px 0 0}
+.scroll:not(.all) .w{display:none}.scroll:not(.all) th{white-space:normal;vertical-align:bottom}.scroll:not(.all) .sub{display:block;font-size:13px;color:var(--mute);font-weight:400;overflow-wrap:anywhere}.scroll:not(.all) .wrapm{white-space:normal}.scroll:not(.all) .name{min-width:0}
+dl{grid-template-columns:minmax(0,1fr)}dd{margin-bottom:6px}.card{padding:12px}.name{min-width:120px;max-width:190px}
+.r{grid-template-columns:minmax(0,1fr) auto}.track{grid-column:1/-1;order:3}
+.scroll.all td:first-child,.scroll.all th:first-child{position:sticky;left:0;background:var(--card);z-index:1}.scroll tr.total td:first-child{background:var(--soft)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div><h1>การใช้ /xsuperagent /xprojectmanager /xresearch</h1><div class="mute" id="asof"></div></div>
+<button id="theme" type="button"></button></header>
+<noscript><p class="note">หน้านี้ต้องเปิด JavaScript</p></noscript>
+<section id="first" hidden><div class="card"><h2>ยังไม่มีการใช้คำสั่งที่หน้านี้นับ</h2><p class="answer">พิมพ์คำสั่งใดคำสั่งหนึ่งข้างล่างใน tab ของ Claude ตามด้วยงานที่จะให้ทำ แล้วกลับมากด “อ่านข้อมูลใหม่”</p>
+<h3 class="stack">เมื่อเริ่มใช้แล้ว หน้านี้จะบอก</h3><ul><li>ใช้คำสั่งไหน เมื่อไร กับโปรแกรมไหน</li><li>ใช้ 1 ครั้ง กินเวลาและ token เท่าไร</li><li>งานที่สั่งไปได้ผลตามเป้าหรือไม่</li></ul>
+<h3 class="stack">คำสั่งที่นับ</h3><div class="three" id="firstfit"></div><p class="mute stack">session ที่เข้าแบบงานเหล่านี้เองโดยไม่ได้พิมพ์ก็นับด้วย ตัวเลขมาจากบันทึกของ Claude Code ในเครื่องนี้ ไม่มีอะไรถูกส่งออกไป</p></div></section>
+<div class="bar" role="group" aria-label="ตัวกรอง">
+<div class="seg" id="cmd" role="group" aria-label="คำสั่ง"><button type="button" data-v="">ทุกคำสั่ง</button><button type="button" data-v="xsuperagent">/xsuperagent</button><button type="button" data-v="xprojectmanager">/xprojectmanager</button><button type="button" data-v="xresearch">/xresearch</button></div><select id="project" aria-label="โปรแกรม"></select>
+<div class="seg" id="days" role="group" aria-label="ช่วงเวลา"><button type="button" data-v="7">7 วัน</button><button type="button" data-v="30">30 วัน</button><button type="button" data-v="0">ทั้งหมด</button></div>
+<input id="q" type="search" placeholder="ค้นหา โปรแกรม คำสั่ง วันที่ session" aria-label="ค้นหา"></div>
+<div id="empty" class="note" role="status" hidden></div>
+<div class="card short" id="short" aria-live="polite"><div><span class="mute">ใช้คำสั่งไหน เมื่อไร กับอะไร</span><p id="q1"></p></div><div><span class="mute" id="l2"></span><p id="q2"></p></div><div><span class="mute">ได้ผลตามเป้าหรือไม่</span><p id="q3"></p></div></div>
+<div class="kpi" id="kpi"></div>
+
+<section id="s1"><h2>1. ใช้คำสั่งไหน เมื่อไร กับโปรแกรมไหน</h2><p class="answer" id="a1"></p>
+<div class="card stack"><div class="head"><h3>แนวโน้มตามวัน</h3><div class="seg" id="metric" role="group" aria-label="หน่วยของกราฟ"><button type="button" data-v="n">ครั้ง</button><button type="button" data-v="tu">TU</button><button type="button" data-v="minutes">นาที</button></div></div>
+<div class="legend" id="legend"></div><div class="chart" id="chart"></div>
+<p class="mute stack">TU และนาทีของการใช้ 1 ครั้งนับรวมไว้ในวันที่เริ่มใช้</p>
+<details><summary>ดูตัวเลขรายวันเป็นตาราง</summary><div id="t-day"></div></details></div>
+<div class="card stack"><h3>ยอดต่อคำสั่ง</h3><div id="t-cmd"></div></div><div class="card stack"><h3>แยกตามโปรแกรม</h3><div id="t-prog"></div></div></section>
+
+<section id="s2"><h2>2. ใช้ 1 ครั้ง กินเวลาและ token เท่าไร</h2><p class="answer" id="a2"></p>
+<div class="card stack"><div id="t-per"></div><p class="mute stack">ค่ากลาง คือครึ่งหนึ่งของการใช้ต่ำกว่านี้ อีกครึ่งสูงกว่านี้ ช่วงกลาง (p25-p75) คือครึ่งกลางของการใช้ทั้งหมด ตัดต่ำสุดและสูงสุดออกข้างละ 25%</p></div>
+<div class="card stack"><h3>พิมพ์เองเทียบกับอัตโนมัติ</h3><div id="t-how"></div></div>
+<div class="card stack"><h3>เทียบตามขนาดงาน (จำนวน agent ที่เรียก)</h3><p id="sizenote"></p><div id="t-size"></div></div>
+<div class="two"><div class="card"><h3>ค่ากลาง TU ต่อครั้ง</h3><div id="b-tu"></div></div><div class="card"><h3>ค่ากลางนาทีต่อครั้ง</h3><div id="b-min"></div></div></div>
+<h3 class="stack">งานแบบไหนควรใช้คำสั่งไหน</h3><div class="three" id="advice"></div></section>
+
+<section id="s3"><h2>3. ได้ผลตามเป้าหรือไม่</h2><p class="answer" id="a3"></p>
+<div class="card stack"><div id="t-out"></div><div class="mute stack" id="outnote"></div></div>
+</section>
+
+<section id="s4"><h2>รายการการใช้ทุกครั้ง</h2><div class="card stack"><div id="t-use"></div></div></section>
+
+<footer class="mute"><p id="health"></p>
+<h3>คำอธิบายศัพท์</h3><dl id="terms">
+<dt>1 ครั้ง</dt><dd>ตั้งแต่เริ่มใช้คำสั่ง จนถึงการใช้ครั้งถัดไปใน session เดียวกัน หรือจนถึงเวลาตัดยอด</dd>
+<dt>TU</dt><dd>หน่วย token กลาง 1 TU เท่ากับ input token ของ Claude Opus 5.6 จำนวน 1 token ทุกรุ่นและทุกชนิดแปลงตามราคา API จึงรวมและเทียบกันได้</dd>
+<dt>นาที</dt><dd>เวลาทำงานจริง ช่วงที่เงียบเกิน 5 นาทีคิดแค่ 5 นาที</dd>
+<dt>พิมพ์ / อัตโนมัติ</dt><dd>พิมพ์ คือพิมพ์คำสั่งเอง อัตโนมัติ คือ session เข้าโหมดนั้นเองโดยไม่ได้พิมพ์</dd>
+<dt>agent</dt><dd>ผู้ช่วยที่ session หลักเรียกมาทำงานย่อย จำนวน agent ใช้แทนขนาดงานอย่างคร่าว ๆ</dd>
+<dt>n</dt><dd>จำนวนที่นำมาคิด น้อยกว่า 5 ถือว่าน้อยเกินกว่าจะสรุป</dd>
+<dt>ค่ากลาง / ช่วงกลาง</dt><dd>ค่ากลางคือตัวที่อยู่ตรงกลางเมื่อเรียงจากน้อยไปมาก ช่วงกลาง (p25-p75) คือช่วงที่การใช้ครึ่งหนึ่งตกอยู่ข้างใน</dd>
+<dt>กำลังทำงาน / หยุดแล้ว</dt><dd>กำลังทำงาน คือคำตอบล่าสุดห่างจากเวลาตัดยอดไม่ถึง 10 นาที นอกนั้นคือหยุดแล้ว</dd>
+<dt>ถึงเป้า / agent จบ</dt><dd>งานของ /xsuperagent ที่ปิดโดยถึงเป้า, agent ในทีมของ /xprojectmanager ที่ทำจนจบ ส่วน /xresearch ไม่ได้เก็บผลการตรวจไว้</dd>
+<dt>ย้อนหลังได้แค่ไหน</dt><dd>Claude Code ลบบันทึกเก่าของตัวเอง ค่าเริ่มต้นเก็บไว้ 30 วัน การใช้ที่บันทึกถูกลบไปแล้วจะไม่อยู่ในหน้านี้</dd>
+<dt>ชั่วคราว</dt><dd>โปรแกรมที่อยู่ในโฟลเดอร์ชั่วคราวของเครื่อง ตามด้วยชื่อและเลขท้ายของโฟลเดอร์ ชี้ที่ชื่อเพื่อดูชื่อเต็ม</dd></dl></footer>
+</div><div id="tip" role="tooltip"></div>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>
+"use strict";
+const D=JSON.parse(document.getElementById("data").textContent),$=id=>document.getElementById(id);
+/* two languages: the page follows the Launcher it is shown in; on its own it is Thai, or English with ?lang=en */
+let E=/[?&]lang=en/.test(location.search);try{E=E||parent.LANG==="en"}catch(e){}
+const TL=(th,en)=>E?en:th;
+if(E){document.documentElement.lang="en";const X={"ยังไม่มีการใช้คำสั่งที่หน้านี้นับ":"None of the commands of this page has been used yet","พิมพ์คำสั่งใดคำสั่งหนึ่งข้างล่างใน tab ของ Claude ตามด้วยงานที่จะให้ทำ แล้วกลับมากด “อ่านข้อมูลใหม่”":"Type one of the commands below in a Claude tab, followed by the work, then come back and press “Read again”","เมื่อเริ่มใช้แล้ว หน้านี้จะบอก":"Once they are used, this page tells you","ใช้คำสั่งไหน เมื่อไร กับโปรแกรมไหน":"Which command, when, on which program","ใช้ 1 ครั้ง กินเวลาและ token เท่าไร":"What one use costs in time and tokens","งานที่สั่งไปได้ผลตามเป้าหรือไม่":"Whether the work reached its target","คำสั่งที่นับ":"Commands that count","session ที่เข้าแบบงานเหล่านี้เองโดยไม่ได้พิมพ์ก็นับด้วย ตัวเลขมาจากบันทึกของ Claude Code ในเครื่องนี้ ไม่มีอะไรถูกส่งออกไป":"A session that works in one of these ways without typing counts too. The figures come from the records of Claude Code on this PC; nothing is sent anywhere","Claude Code ลบบันทึกเก่าของตัวเอง ค่าเริ่มต้นเก็บไว้ 30 วัน การใช้ที่บันทึกถูกลบไปแล้วจะไม่อยู่ในหน้านี้":"Claude Code deletes its own old records, by default after 30 days. A use whose record is gone is not on this page","งานของ /xsuperagent ที่ปิดโดยถึงเป้า, agent ในทีมของ /xprojectmanager ที่ทำจนจบ ส่วน /xresearch ไม่ได้เก็บผลการตรวจไว้":"Jobs of /xsuperagent closed with the target reached, agents of the /xprojectmanager team that finished. /xresearch keeps no record of its checks","ย้อนหลังได้แค่ไหน":"How far back","ถึงเป้า / agent จบ":"Target reached / agents finished","การใช้คำสั่ง x":"Use of the x commands","การใช้ /xsuperagent /xprojectmanager /xresearch":"Use of /xsuperagent /xprojectmanager /xresearch","ตัวกรอง":"Filters","คำสั่ง":"Command","ทุกคำสั่ง":"All commands","โปรแกรม":"Program","ช่วงเวลา":"Period","7 วัน":"7 days","30 วัน":"30 days","ทั้งหมด":"All","ค้นหา โปรแกรม คำสั่ง วันที่ session":"Search program, command, date, session","ค้นหา":"Search","ใช้คำสั่งไหน เมื่อไร กับอะไร":"Which command, when, on what","ได้ผลตามเป้าหรือไม่":"Did it reach the target","1. ใช้คำสั่งไหน เมื่อไร กับโปรแกรมไหน":"1. Which command, when, on which program","แนวโน้มตามวัน":"Trend by day","หน่วยของกราฟ":"Unit of the chart","ครั้ง":"Uses","นาที":"Minutes","TU และนาทีของการใช้ 1 ครั้งนับรวมไว้ในวันที่เริ่มใช้":"The TU and minutes of a use count on the day it started","ดูตัวเลขรายวันเป็นตาราง":"Daily figures as a table","ยอดต่อคำสั่ง":"Totals per command","แยกตามโปรแกรม":"By program","2. ใช้ 1 ครั้ง กินเวลาและ token เท่าไร":"2. What one use costs in time and tokens","ค่ากลาง คือครึ่งหนึ่งของการใช้ต่ำกว่านี้ อีกครึ่งสูงกว่านี้ ช่วงกลาง (p25-p75) คือครึ่งกลางของการใช้ทั้งหมด ตัดต่ำสุดและสูงสุดออกข้างละ 25%":"Median: half of the uses are below it, half above. Middle range (p25-p75): the middle half of all uses, without the lowest and highest 25%","พิมพ์เองเทียบกับอัตโนมัติ":"Typed compared with automatic","เทียบตามขนาดงาน (จำนวน agent ที่เรียก)":"By size of the job (agents called)","ค่ากลาง TU ต่อครั้ง":"Median TU per use","ค่ากลางนาทีต่อครั้ง":"Median minutes per use","งานแบบไหนควรใช้คำสั่งไหน":"Which command for which work","3. ได้ผลตามเป้าหรือไม่":"3. Did it reach the target","รายการการใช้ทุกครั้ง":"Every use","คำอธิบายศัพท์":"Terms","1 ครั้ง":"1 use","ตั้งแต่เริ่มใช้คำสั่ง จนถึงการใช้ครั้งถัดไปใน session เดียวกัน หรือจนถึงเวลาตัดยอด":"From the start of a command to the next one in the same session, or to the cut-off time","หน่วย token กลาง 1 TU เท่ากับ input token ของ Claude Opus 5.6 จำนวน 1 token ทุกรุ่นและทุกชนิดแปลงตามราคา API จึงรวมและเทียบกันได้":"A common token unit. 1 TU is 1 input token of Claude Opus 5.6. Every model and kind of token is converted by its API price, so they can be added and compared","เวลาทำงานจริง ช่วงที่เงียบเกิน 5 นาทีคิดแค่ 5 นาที":"Time really worked. A silence longer than 5 minutes counts as 5","พิมพ์ / อัตโนมัติ":"Typed / automatic","พิมพ์ คือพิมพ์คำสั่งเอง อัตโนมัติ คือ session เข้าโหมดนั้นเองโดยไม่ได้พิมพ์":"Typed: you typed the command. Automatic: the session went into that mode by itself","ผู้ช่วยที่ session หลักเรียกมาทำงานย่อย จำนวน agent ใช้แทนขนาดงานอย่างคร่าว ๆ":"A helper the main session calls for a part of the work. The number of agents is a rough measure of size","จำนวนที่นำมาคิด น้อยกว่า 5 ถือว่าน้อยเกินกว่าจะสรุป":"How many were counted. Fewer than 5 is too few to conclude anything","ค่ากลาง / ช่วงกลาง":"Median / middle range","ค่ากลางคือตัวที่อยู่ตรงกลางเมื่อเรียงจากน้อยไปมาก ช่วงกลาง (p25-p75) คือช่วงที่การใช้ครึ่งหนึ่งตกอยู่ข้างใน":"The median is the one in the middle when sorted. The middle range (p25-p75) holds half of the uses","กำลังทำงาน / หยุดแล้ว":"Working / stopped","กำลังทำงาน คือคำตอบล่าสุดห่างจากเวลาตัดยอดไม่ถึง 10 นาที นอกนั้นคือหยุดแล้ว":"Working: the last answer came less than 10 minutes before the cut-off. Everything else has stopped","ชั่วคราว":"Temporary","โปรแกรมที่อยู่ในโฟลเดอร์ชั่วคราวของเครื่อง ตามด้วยชื่อและเลขท้ายของโฟลเดอร์ ชี้ที่ชื่อเพื่อดูชื่อเต็ม":"Programs in the temporary folder of the PC, with the name and last digits of the folder. Point at the name for the full one"};
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);for(let n;n=w.nextNode();){const t=X[n.data.trim()];if(t)n.data=t}
+  document.querySelectorAll("[placeholder],[aria-label]").forEach(e=>["placeholder","aria-label"].forEach(a=>{const t=X[e.getAttribute(a)];if(t)e.setAttribute(a,t)}));document.title=X[document.title]||document.title}
+D.health.unpriced=D.health.unpriced.map(m=>m==="ไม่ระบุรุ่น"?TL("ไม่ระบุรุ่น","no model name"):m);
+const FEW=5,NONE=TL("ยังไม่มีข้อมูล","No data yet"),HOW={typed:TL("พิมพ์","Typed"),default:TL("อัตโนมัติ","Automatic")},STATUS={running:TL("กำลังทำงาน","Working"),stopped:TL("หยุดแล้ว","Stopped")};
+const F={cmd:"",project:"",days:0,q:""},sorts={},open={},wideT={};let metric="n";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const f0=x=>Math.round(x).toLocaleString("en-US"),f1=x=>(Math.round(x*10+1e-6)/10).toLocaleString("en-US",{minimumFractionDigits:1,maximumFractionDigits:1});
+const big=x=>x>=1e6?f1(x/1e6)+TL(" ล้าน"," M"):f0(x);
+const tuH=x=>x>=1e6?`<span class="ab">${big(x)}</span> <span class="full">${f0(x)}</span>`:f0(x);
+const sum=(a,k)=>a.reduce((s,r)=>s+r[k],0);
+const quant=(a,p)=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),i=(s.length-1)*p,l=Math.floor(i);return s[l]+(s[Math.ceil(i)]-s[l])*(i-l)};
+const dayNo=d=>Date.UTC(+d.slice(0,4),d.slice(5,7)-1,+d.slice(8,10))/864e5,dayOf=n=>new Date(n*864e5).toISOString().slice(0,10);
+const M=E?["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]:["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+const thDay=d=>+d.slice(8,10)+" "+M[d.slice(5,7)-1],thFull=d=>thDay(d)+" "+d.slice(0,4),thAt=a=>thFull(a)+" "+a.slice(11,16);
+/* short names of programs in temporary folders; two folders never get the same one */
+const NAMES=(()=>{const all=[...new Set([...D.uses,...D.outcomes].map(r=>r.project).filter(Boolean))],out={},level=p=>{
+  const rest=(p.match(/^(?:.*-AppData-Local-Temp|[A-Z]--(?:Windows-)?Te?mp)-(.+)$/i)||[])[1];if(!rest)return [p];
+  const m=rest.match(/^claude-(?:.*-)?([0-9a-f]{6,})-scratchpad-?(.*)$/i),tail=m?m[2]||"scratchpad":rest.length>24?"…"+rest.slice(-22):rest;
+  return m?[`${TL("ชั่วคราว","Temporary")} ${tail} (${m[1].slice(-4)})`,`${TL("ชั่วคราว","Temporary")} ${tail} (${m[1]})`,p]:[`${TL("ชั่วคราว","Temporary")} ${tail}`,`${TL("ชั่วคราว","Temporary")} ${rest}`,p]};
+  const L=new Map(all.map(p=>[p,level(p)])),count={};for(const l of L.values())for(const x of new Set(l))count[x]=(count[x]||0)+1;
+  for(const [p,l] of L)out[p]=l.find(x=>count[x]===1)||p;return out})();
+const name=p=>NAMES[p]||p,nameH=p=>`<span title="${esc(p)}">${esc(name(p))}</span>`;
+const last=dayNo(D.last_day),tag=c=>`<span class="nw"><span class="dot" style="background:var(--${c})"></span>/${c}</span>`;
+for(const r of D.steps)r.command="xsuperagent";
+for(const r of [...D.uses,...D.outcomes,...D.steps])r._h=["/"+r.command,r.project,NAMES[r.project],r.session,r.who,HOW[r.how],r.how,STATUS[r.status],r.at.slice(0,16).replace("T"," "),thAt(r.at)].join(" ").toLowerCase();
+const pass=(r,time=true)=>(!F.cmd||r.command===F.cmd)&&(!F.project||r.project===F.project)&&(!time||!F.days||dayNo(r.at)>last-F.days)&&F.q.split(/\s+/).every(w=>r._h.includes(w));
+
+/* columns: t title, v value to sort by, f format, h html, num, cls. First click on a heading = high to low, second = low to high. */
+const cell=(c,r)=>{if(c.h)return c.h(r);const x=c.v(r);return x==null?"–":c.f?c.f(x):esc(x)};
+function table(id,cols,rows,total,o={}){
+  const box=$(id),s=sorts[id]||(sorts[id]={i:o.by||0,dir:o.dir||-1,used:false}),v=(cols[s.i]||cols[0]).v,cls=c=>(c.num?"num":"")+" "+(c.cls||"")+(c.w?" w":"");
+  const list=[...rows].sort((a,b)=>{const x=v(a),y=v(b);if(x==null||y==null)return (x==null)-(y==null);return s.dir*(typeof x==="number"?x-y:String(x).localeCompare(String(y),"th"))});
+  const cut=o.limit&&!open[id]?list.slice(0,o.limit):list;
+  box.innerHTML=`<div class="scroll${wideT[id]?" all":""}"><table><thead><tr>${cols.map((c,i)=>`<th scope="col" class="${(c.num?"num":"")+(c.w?" w":"")}"${i===s.i?` aria-sort="${s.dir<0?"descending":"ascending"}"`:""}><button type="button" data-i="${i}">${c.t}</button></th>`).join("")}</tr></thead><tbody><tr class="total">${cols.map((c,i)=>`<td class="${cls(c)}">${i?total[i]??"–":"TOTAL"}</td>`).join("")}</tr>${cut.map(r=>`<tr>${cols.map(c=>`<td class="${cls(c)}">${cell(c,r)}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="${cols.length}">${o.none||(D.uses.length?TL("ไม่มีข้อมูลตามตัวกรองนี้","Nothing matches these filters"):TL("ไม่มีข้อมูลการใช้","No uses yet"))}</td></tr>`}</tbody></table></div>${cols.some(c=>c.w)?`<button type="button" class="cols">${wideT[id]?TL("ดูแบบย่อ","Fewer columns"):TL("ดูทุกคอลัมน์","All columns")}</button>`:""}${cut.length<list.length?`<button type="button" class="more">${TL("แสดงทั้งหมด","Show all")} ${f0(list.length)} ${TL("แถว","rows")}</button>`:""}`;
+  box.querySelectorAll("th button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i,left=box.firstChild.scrollLeft;sorts[id]={i,dir:s.used&&s.i===i?-s.dir:-1,used:true};table(id,cols,rows,total,o);box.firstChild.scrollLeft=left;box.querySelectorAll("th button")[i].focus({preventScroll:true})});
+  const wb=box.querySelector(".cols");if(wb)wb.onclick=()=>{wideT[id]=!wideT[id];table(id,cols,rows,total,o)};
+  const m=box.querySelector(".more");if(m)m.onclick=()=>{open[id]=1;table(id,cols,rows,total,o)};
+}
+const col=(t,v,f)=>({t,v,f:f||f0,num:true});
+const groups=(U,key)=>{const g=new Map();for(const u of U){const k=key(u);g.has(k)||g.set(k,[]);g.get(k).push(u)}return [...g].map(([k,l])=>({k,l,n:l.length,tu:sum(l,"tu"),minutes:sum(l,"minutes"),agents:sum(l,"agents"),last:l[l.length-1].at}))};
+const cmds=()=>F.cmd?[F.cmd]:D.commands;
+
+function chart(U){
+  const from=F.days?last-F.days+1:U.length?dayNo(U[0].at):last,days=[];for(let n=from;n<=last;n++)days.push({d:dayOf(n),by:{},all:0});
+  for(const u of U){const x=days[dayNo(u.at)-from],a=metric==="n"?1:u[metric];x.by[u.command]=(x.by[u.command]||0)+a;x.all+=a}
+  const max=Math.max(0,...days.map(d=>d.all)),raw=max/4||1,p=10**Math.floor(Math.log10(raw)),st=Math.max(1,Math.ceil(p*[1,2,2.5,5,10].find(k=>k*p>=raw*.999))),top=st*Math.max(1,Math.ceil(max/st));
+  const ticks=[];for(let t=0;t<=top;t+=st)ticks.push(t);
+  const unit={n:TL("ครั้ง","uses"),tu:"TU",minutes:TL("นาที","min")}[metric],f=metric==="minutes"?f1:f0,every=Math.ceil(days.length/(innerWidth<700?5:12)),at=t=>`top:${100-t/top*100}%`,ax=t=>t>=1e6?(t/1e6).toLocaleString("en-US",{maximumFractionDigits:1})+TL(" ล้าน"," M"):f0(t),C=cmds();
+  $("chart").innerHTML=`<div class="y">${ticks.map(t=>`<span>${ax(t)}</span><i style="${at(t)}">${ax(t)}</i>`).join("")}</div><div class="plot">${ticks.slice(1).map(t=>`<div class="grid" style="${at(t)}"></div>`).join("")}${days.map((d,i)=>`<div class="day" tabindex="${i===days.length-1?0:-1}" role="img" data-i="${i}" aria-label="${thFull(d.d)}: ${C.map(c=>`/${c} ${f(d.by[c]||0)}`).join(", ")}, ${TL("รวม","total")} ${f(d.all)} ${unit}">${D.commands.filter(c=>d.by[c]).map(c=>`<div style="height:${d.by[c]/top*100}%;background:var(--${c})"></div>`).join("")}</div>`).join("")}</div><div class="x">${days.map((d,i)=>`<span>${(days.length-1-i)%every?"":thDay(d.d)}</span>`).join("")}</div>`;
+  const tip=$("tip"),hide=()=>tip.style.display="none";hide();
+  const all=[...document.querySelectorAll(".day")];
+  all.forEach((b,i)=>{b.onclick=()=>b.focus({preventScroll:true});b.onkeydown=e=>{const to={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:all.length-1}[e.key];if(e.key==="Escape")hide();if(all[to]){e.preventDefault();all.forEach(x=>x.tabIndex=-1);all[to].tabIndex=0;all[to].focus()}};
+    b.onmouseenter=b.onfocus=()=>{const d=days[b.dataset.i],r=b.getBoundingClientRect();
+    tip.innerHTML=`<b>${thFull(d.d)}</b><br>${C.map(c=>`/${c}: ${f(d.by[c]||0)}<br>`).join("")}${TL("รวม","total")} ${f(d.all)} ${unit}`;
+    tip.style.display="block";tip.style.left=Math.max(8,Math.min(document.documentElement.clientWidth-tip.offsetWidth-8,r.left+r.width/2-tip.offsetWidth/2))+"px";tip.style.top=scrollY+Math.max(8,r.top-tip.offsetHeight-6)+"px"};b.onmouseleave=b.onblur=hide});
+  $("legend").innerHTML=cmds().map(tag).join("");
+}
+function bars(id,G,f){const m=Math.max(1e-9,...G.map(g=>g.v||0));$(id).innerHTML=G.map(g=>`<div class="r"><div>/${g.c}</div><div class="track">${g.v==null?"":`<div class="fill" style="width:${g.v/m*100}%;background:var(--${g.c})"></div>`}</div><div class="num">${g.v==null?NONE:f(g.v)} <span class="mute">n=${g.n}</span></div></div>`).join("")}
+
+const FIT={xsuperagent:TL("งานทั่วไปทุกชนิดที่ผู้ลงมือคนเดียวทำจบได้ มีผู้คุมตรวจก่อนทำ","Any work one worker can finish alone, with advisers who check it"),xprojectmanager:TL("งานเขียนโปรแกรมที่ใหญ่พอจะแบ่งให้ทีม agent หลายบทบาททำ","Programming large enough to share out to a team of agents with different roles"),xresearch:TL("งานค้นคว้าที่ต้องมีแหล่งอ้างอิงและการตรวจข้อความ ไม่ใช่งานเขียนโปรแกรม","Research that needs sources and checked claims, not programming")};
+const WHAT={xsuperagent:TL("งานที่ปิดแล้วถึงเป้า","Closed jobs that reached the target"),xprojectmanager:TL("agent ที่ทำงานจนจบ","Agents that finished"),xresearch:TL("ไม่ได้เก็บผลไว้","No result is kept")},UNIT={xsuperagent:TL("งาน","jobs"),xprojectmanager:TL("agent","agents"),xresearch:TL("งาน","jobs")};
+const stat=(c,l)=>{const q=(k,p)=>quant(l.map(u=>u[k]),p);return{c,n:l.length,tu:q("tu",.5),tu1:q("tu",.25),tu3:q("tu",.75),min:q("minutes",.5),min1:q("minutes",.25),min3:q("minutes",.75),ag:q("agents",.5)}};
+const or=(x,f)=>x==null?"–":f(x),few=n=>n<FEW?TL(" (น้อยเกินกว่าจะสรุป)"," (too few to conclude)"):"";
+const SIZES=[[TL("ไม่มี agent","no agent"),0,0],[TL("1-5 ตัว","1-5 agents"),1,5],[TL("6 ตัวขึ้นไป","6 or more agents"),6,Infinity]],subH=x=>`<span class="sub">${x}</span>`;
+const topOf=g=>{const n=Math.max(0,...g.map(x=>x.n));return {n,k:g.filter(x=>x.n===n).map(x=>x.k)}};
+const topText=(t,f)=>E?t.k.length>1?`a tie of ${t.k.length} (${t.k.map(f).join(", ")}), ${f0(t.n)} times each`:`${f(t.k[0])}, ${f0(t.n)} times`:t.k.length>1?`มากที่สุดเท่ากัน ${t.k.length} ตัวคือ ${t.k.map(f).join(", ")} ตัวละ ${f0(t.n)} ครั้ง`:`มากที่สุดคือ ${f(t.k[0])} ${f0(t.n)} ครั้ง`;
+const rng=(a,b,f)=>a==null?"–":f(a)+TL(" ถึง "," to ")+f(b),rngTU=(a,b)=>a==null?"–":b<1e6?rng(a,b,f0):`<span class="ab">${rng(a,b,big)}</span> <span class="full">${rng(a,b,f0)}</span>`;
+const nv=r=>r.n&&r.n<FEW?`<span class="few">${TL("น้อย","few")}</span> ${r.n}`:f0(r.n);
+/* the same measures for any grouping of uses */
+const PER=[{...col(TL("จำนวนครั้ง (n)","Uses (n)"),r=>r.n),h:nv},{...col(TL("ค่ากลาง TU","Median TU"),r=>r.tu,tuH)},{...col(TL("ช่วงกลาง TU (p25-p75)","Middle range TU (p25-p75)"),r=>r.tu3),h:r=>rngTU(r.tu1,r.tu3),w:1},col(TL("ค่ากลางนาที","Median min"),r=>r.min,f1),{...col(TL("ช่วงกลางนาที (p25-p75)","Middle range min (p25-p75)"),r=>r.min3),h:r=>rng(r.min1,r.min3,f1),w:1},{...col(TL("ค่ากลาง agent","Median agents"),r=>r.ag,f1),w:1}];
+
+function render(){
+  const U=D.uses.filter(r=>pass(r)),O=D.outcomes.filter(r=>pass(r)),S=D.steps.filter(r=>pass(r)),C=cmds();
+  const T={n:U.length,tu:sum(U,"tu"),minutes:sum(U,"minutes"),agents:sum(U,"agents"),typed:U.filter(u=>u.how==="typed").length,last:U.length?thAt(U[U.length-1].at):null};
+  $("empty").hidden=!!U.length;$("empty").textContent=D.uses.length?TL("ไม่มีการใช้ที่ตรงกับตัวกรองนี้","No use matches these filters"):TL("ไม่มีข้อมูลการใช้คำสั่งทั้งสาม","None of the three commands has been used yet");
+  $("kpi").innerHTML=[[TL("จำนวนการใช้","Uses"),f0(T.n)+TL(" ครั้ง"," uses"),"n",f0(new Set(U.map(u=>u.session)).size)+TL(" session"," sessions")],[TL("TU รวม","Total TU"),big(T.tu),"tu",f0(T.tu)],[TL("เวลาทำงานรวม","Total time worked"),f1(T.minutes/60)+TL(" ชม."," h"),"minutes",f1(T.minutes)+TL(" นาที"," min")],[TL("agent ที่เรียก","Agents called"),f0(T.agents)+TL(" ตัว"," agents"),"agents",f0(U.filter(u=>u.agents).length)+TL(" ครั้งที่เรียก agent"," uses that called agents")]].map(([t,v,k,full])=>`<div class="card"><span class="mute">${t}</span><b data-k="${k}">${U.length?v:"–"}</b><span class="mute">${U.length?full:"–"}</span></div>`).join("");
+  chart(U);
+  const byC=groups(U,u=>u.command),byP=groups(U,u=>u.project),byD=groups(U,u=>u.at.slice(0,10));
+  const num=(l,c)=>l.filter(u=>u.command===c).length,perC=C.map(c=>({...col("/"+c,r=>num(r.l,c)),w:1})),totC=C.map(c=>f0(num(U,c)));
+  const lastCol={t:TL("ใช้ล่าสุด","Last used"),v:r=>r.last,f:thAt,cls:"nw",w:1},cN=col(TL("ครั้ง","Uses"),r=>r.n),cT=col("TU",r=>r.tu,tuH),cM=col(TL("นาที","Minutes"),r=>r.minutes,f1),sums=[tuH(T.tu),f1(T.minutes)],typed=r=>r.l.filter(u=>u.how==="typed").length;
+  table("t-cmd",[{t:TL("คำสั่ง","Command"),v:r=>r.k,h:r=>tag(r.k)},cN,{...col(TL("พิมพ์","Typed"),typed),w:1},{...col(TL("อัตโนมัติ","Automatic"),r=>r.n-typed(r)),w:1},cT,cM,{...col("agent",r=>r.agents),w:1},lastCol],C.map(c=>byC.find(g=>g.k===c)||{k:c,l:[],n:0,tu:0,minutes:0,agents:0,last:null}),
+    [null,f0(T.n),f0(T.typed),f0(T.n-T.typed),...sums,f0(T.agents),T.last],{by:1});
+  table("t-prog",[{t:TL("โปรแกรม","Program"),v:r=>name(r.k),h:r=>nameH(r.k),cls:"name"},cN,cT,cM,...perC,lastCol],byP,[null,f0(T.n),...sums,...totC,T.last],{by:1,limit:10});
+  table("t-day",[{t:TL("วันที่","Date"),v:r=>r.k,f:thFull,cls:"nw"},cN,cT,cM,...perC],byD,[null,f0(T.n),...sums,...totC]);
+
+  const tc=topOf(byC),tp=topOf(byP),slash=c=>"/"+c,trend=D.uses.length&&dayNo(D.uses[0].at)<=last-13,A=D.uses.filter(r=>pass(r,false)),week=(a,b)=>f0(A.filter(u=>dayNo(u.at)>last-a&&dayNo(u.at)<=last-b).length);
+  $("a1").textContent=U.length&&E?`Most used command: ${topText(tc,slash)}. Most used program: ${topText(tp,name)}.`+(trend?` Trend: ${week(7,0)} uses in the last 7 days, ${week(14,7)} in the 7 days before.`:""):U.length?`คำสั่งที่ใช้${topText(tc,slash)} โปรแกรมที่ใช้${topText(tp,name)}`+(trend?` แนวโน้ม: 7 วันล่าสุด ${week(7,0)} ครั้ง 7 วันก่อนหน้านั้น ${week(14,7)} ครั้ง`:""):NONE;
+  /* two lines on a phone: the first wording that fits is shown, section 1 always names everything */
+  const long=e=>e.getBoundingClientRect().height>2.5*parseFloat(getComputedStyle(e).lineHeight),clip=(s,n)=>s.length>n?s.slice(0,n-1)+"…":s;
+  const tie=(t,f,unit,max)=>{const s=t.k.map(k=>clip(f(k),max?22:16)).join(", "),one=t.k.length<2;return (one||(t.k.length<3&&s.length<=max)?(unit==="คำสั่ง"?"":TL("โปรแกรม ","program "))+s+" ":t.k.length+" "+TL(unit,unit==="คำสั่ง"?"commands ":"programs "))+(one?"":TL("เท่ากัน ","tied at "))+f0(t.n)};
+  const say1=(max,t)=>TL(`ใช้ ${f0(T.n)} ครั้ง`,`${f0(T.n)} uses`)+(F.cmd?"":`${TL(" มากสุด",", most")} ${tie(tc,slash,"คำสั่ง",max)}`)+(F.project?"":` · ${tie(tp,name,"โปรแกรม",max)}`)+(trend?t:"");
+  const t1=` · ${TL("7 วันล่าสุด","last 7 days")} ${week(7,0)} ${TL("ก่อนหน้า","before that")} ${week(14,7)}`,t2=` · ${TL("7 วัน","7 days")} ${week(7,0)} (${TL("ก่อน","before")} ${week(14,7)})`;
+  if(U.length)for(const v of [[32,t1],[32,t2],[0,t1],[0,t2],[0,""]]){$("q1").textContent=say1(...v);if(!long($("q1")))break}else $("q1").textContent=$("empty").textContent;
+
+  const per=C.map(c=>stat(c,U.filter(u=>u.command===c))),all=stat("",U),perT=[nv(all),or(all.tu,tuH),rngTU(all.tu1,all.tu3),or(all.min,f1),rng(all.min1,all.min3,f1),or(all.ag,f1)];
+  table("t-per",[{t:TL("คำสั่ง","Command"),v:r=>r.c,h:r=>tag(r.c)},...PER],per,[null,...perT],{by:1});
+  const hows=C.flatMap(c=>["typed","default"].map(h=>({...stat(c,U.filter(u=>u.command===c&&u.how===h)),h})));
+  table("t-how",[{t:TL("คำสั่ง","Command"),v:r=>r.c,h:r=>tag(r.c)+subH(HOW[r.h])},{t:TL("เริ่มแบบ","Started"),v:r=>HOW[r.h],w:1},...PER],hows,[null,"–",...perT],{by:2});
+  const sizes=SIZES.flatMap(([t,a,b],i)=>C.map(c=>({...stat(c,U.filter(u=>u.command===c&&u.agents>=a&&u.agents<=b)),i,t})));
+  table("t-size",[{t:TL("จำนวน agent","Agents"),v:r=>r.i,h:r=>r.t+subH("/"+r.c),cls:"nw"},{t:TL("คำสั่ง","Command"),v:r=>r.c,h:r=>tag(r.c),w:1},...PER],sizes,[null,"–",...perT],{by:0,dir:1});
+  const same=SIZES.map(([t],i)=>[t,sizes.filter(r=>r.i===i&&r.n>=FEW).sort((a,b)=>b.tu-a.tu)]).filter(([,l])=>l.length>1);
+  $("sizenote").textContent=same.length?same.map(([t,l])=>`${TL(`งาน${t}: ค่ากลาง TU`,`Jobs with ${t}: median TU`)} ${l.map(r=>`/${r.c} ${big(r.tu)}`).join(", ")}`).join(" · "):F.cmd?TL("เลือกทุกคำสั่งเพื่อเทียบระหว่างคำสั่งที่ขนาดงานเดียวกัน","Choose all commands to compare them at the same size of job"):TL(`ยังไม่มีขนาดงานไหนที่ใช้ครบ ${FEW} ครั้งตั้งแต่ 2 คำสั่งขึ้นไป จึงยังเทียบระหว่างคำสั่งที่ขนาดเท่ากันไม่ได้`,`No size of job has ${FEW} uses of 2 or more commands yet, so commands cannot be compared at the same size`);
+  bars("b-tu",per.map(r=>({c:r.c,v:r.tu,n:r.n})),tuH);bars("b-min",per.map(r=>({c:r.c,v:r.min,n:r.n})),f1);
+  const ok=per.filter(r=>r.n>=FEW&&r.tu>0).sort((a,b)=>b.tu-a.tu),low=per.filter(r=>r.n<FEW),z=ok[ok.length-1];
+  $("l2").textContent=TL("1 ครั้งกินเท่าไร ","Cost of one use ")+(ok.length>1?TL("(ค่ากลาง ล้าน TU/นาที)","(median, million TU/min)"):TL("(token และเวลา)","(tokens and time)"));
+  $("q2").textContent=!U.length?NONE:ok.length>1?`${ok.map(r=>`/${r.c} ${r.tu<1e4?"<0.01":r.tu<1e6?(r.tu/1e6).toFixed(2):f1(r.tu/1e6)}/${f0(r.min)}`).join(" · ")}`+(low.length?TL(` · อีก ${low.length} คำสั่ง n น้อย`,` · ${low.length} more with few uses`):""):ok.length?`${TL("ค่ากลาง","Median")} ${ok.map(r=>`/${r.c} ${big(r.tu)} TU ${f1(r.min)} ${TL("นาที","min")}`).join(" · ")}`+(low.length?TL(` · อีก ${low.length} คำสั่งใช้ไม่ถึง ${FEW} ครั้ง ยังสรุปไม่ได้`,` · ${low.length} more used fewer than ${FEW} times, too few to conclude`):""):`${TL(`ใช้ไม่ถึง ${FEW} ครั้ง ยังสรุปไม่ได้`,`Used fewer than ${FEW} times, too few to conclude`)} (${low.map(r=>`/${r.c} ${r.n}`).join(", ")})`;
+  $("a2").textContent=!U.length?NONE:(ok.length>1&&f1(ok[0].tu/z.tu)==="1.0"?TL(`ที่ค่ากลาง ${ok.map(r=>"/"+r.c).join(", ")} ใช้ TU ใกล้เคียงกัน`,`At the median ${ok.map(r=>"/"+r.c).join(", ")} use about the same TU`):ok.length>1?TL(`ที่ค่ากลาง /${ok[0].c} ใช้ TU ${f1(ok[0].tu/z.tu)} เท่าของ /${z.c} (${f0(ok[0].tu)} เทียบกับ ${f0(z.tu)})`,`At the median /${ok[0].c} uses ${f1(ok[0].tu/z.tu)} times the TU of /${z.c} (${f0(ok[0].tu)} against ${f0(z.tu)})`):ok.length?TL(`/${z.c} ค่ากลางครั้งละ ${f0(z.tu)} TU และ ${f1(z.min)} นาที`,`/${z.c}: median ${f0(z.tu)} TU and ${f1(z.min)} minutes per use`):TL("จำนวนครั้งยังน้อย จึงยังสรุปไม่ได้","Too few uses to conclude anything"))+(low.length?`${TL(` ที่ยังสรุปไม่ได้เพราะใช้ไม่ถึง ${FEW} ครั้ง`,`. Fewer than ${FEW} uses, so no conclusion yet`)}: ${low.map(r=>`/${r.c} (n=${r.n})`).join(", ")}`:"");
+  $("advice").innerHTML=per.map(r=>`<div class="card"><h3>${tag(r.c)}</h3><p>${FIT[r.c]}</p><p class="mute">${r.n?`${TL("จากข้อมูล: ค่ากลางครั้งละ","From the data: median per use")} ${f0(r.tu)} TU, ${f1(r.min)} ${TL("นาที","min")}, n=${f0(r.n)}${few(r.n)}`:NONE}</p></div>`).join("")+`<p class="mute" style="grid-column:1/-1">${TL("คำแนะนำมาจากหน้าที่ของคำสั่ง ไม่ได้วัดจากข้อมูล และแต่ละคำสั่งรับงานคนละขนาด ตัวเลขที่สูงกว่าจึงไม่ได้แปลว่าแพงกว่าสำหรับงานเดียวกัน","The advice comes from what each command is for, not from the data. They take jobs of different sizes, so a higher figure does not mean dearer for the same job")}</p>`;
+
+  const out=C.map(c=>{const l=O.filter(o=>o.command===c),done=sum(l,"done"),total=sum(l,"total"),n=c==="xprojectmanager"?total:new Set(l.map(o=>c==="xresearch"?o.job:o)).size,u=U.filter(x=>x.command===c);
+    return {c,n:n||null,done:n?done:null,total:n?total:null,rate:total?done/total*100:null,uses:u.length,has:u.filter(x=>x.outcome).length||null,blind:c==="xresearch"}});
+  const verdict=r=>!r.n?(r.blind?TL("คำสั่งนี้ไม่ได้เก็บผลการตรวจไว้","This command keeps no record of its checks"):NONE):r.n<FEW?`<span class="few">${TL("มีแค่","Only")} ${r.n} ${UNIT[r.c]}${TL(" น้อยเกินกว่าจะสรุป",", too few to conclude")}</span>`:r.c==="xprojectmanager"?TL("บอกได้แค่ว่า agent ทำจนจบ ยังไม่มีข้อมูลว่าตรงเป้า","Only shows that agents finished, not that the target was reached"):`${WHAT[r.c]} ${f1(r.rate)}%`;
+  const nd=(t,v,f)=>({t,v,num:true,cls:"wrapm",h:r=>v(r)==null?r.blind?"–":NONE:f(v(r),r)});
+  table("t-out",[{t:TL("คำสั่ง","Command"),v:r=>r.c,h:r=>tag(r.c)+subH(WHAT[r.c])},{t:TL("สิ่งที่วัด","Measured"),v:r=>WHAT[r.c],cls:"nw",w:1},nd(TL("ผ่าน","Passed"),r=>r.done,f0),nd(TL("ทั้งหมด","All"),r=>r.total,f0),nd(TL("สัดส่วน","Share"),r=>r.rate,x=>f1(x)+"%"),{...nd("n",r=>r.n,(x,r)=>f0(x)+" "+UNIT[r.c]),w:1},{t:TL("สรุป","Conclusion"),v:r=>r.n,h:verdict,cls:"nw",w:1},{...col(TL("การใช้ (ครั้ง)","Uses"),r=>r.uses),w:1},{...nd(TL("มีผลบันทึก (ครั้ง)","With a recorded result"),r=>r.has,f0),w:1}],out,
+    [null,TL("หน่วยต่างกัน รวมไม่ได้","Different units, no total"),"–","–","–","–","–",f0(T.n),out.some(r=>r.has)?f0(out.reduce((s,r)=>s+(r.has||0),0)):NONE],{by:7});
+  const say={xsuperagent:r=>TL(`ถึงเป้า ${f0(r.done)} จาก ${f0(r.total)} งาน`,`${f0(r.done)} of ${f0(r.total)} jobs reached the target`),xprojectmanager:r=>TL(`มี agent ทำจนจบ ${f0(r.done)} จาก ${f0(r.total)} ตัว แต่ยังไม่มีข้อมูลว่าตรงเป้า`,`${f0(r.done)} of ${f0(r.total)} agents finished; no data on the target yet`),xresearch:r=>TL(`ตรวจผ่าน ${f0(r.done)} จาก ${f0(r.total)} ข้อ ใน ${r.n} งาน`,`${f0(r.done)} of ${f0(r.total)} claims passed the check, in ${r.n} jobs`)};
+  $("a3").innerHTML=out.map(r=>`/${r.c} ${r.n?say[r.c](r)+few(r.n):r.blind?TL("ไม่ได้เก็บผลการตรวจไว้","keeps no record of its checks"):NONE}`).join("<br>");
+  const SHORT={xsuperagent:r=>`${TL("ถึงเป้า","reached")} ${f0(r.done)}/${f0(r.total)}`,xprojectmanager:()=>TL("ไม่มีข้อมูลเป้า","no target data"),xresearch:r=>`${TL("ผ่าน","passed")} ${f0(r.done)}/${f0(r.total)}`};
+  const weak=r=>r.n&&r.n<FEW&&r.c!=="xprojectmanager",part=(l,sep)=>l.map(r=>`/${r.c} ${r.n?SHORT[r.c](r):r.blind?TL("ไม่ได้เก็บผล","keeps no result"):NONE}`).join(sep),lows=out.filter(weak),rest=out.filter(r=>!weak(r));
+  const say3=short=>{const x=[lows.length?part(lows,", ")+(lows.length>1&&!short?TL(" (n น้อยทั้งคู่)"," (few uses, both)"):TL(" (n น้อย)"," (few uses)")):"",part(rest," · ")].filter(Boolean).join(" · ");return short?x.replaceAll(NONE,TL("ไม่มีข้อมูล","no data")):x};
+  $("q3").textContent=say3(false);if(long($("q3")))$("q3").textContent=say3(true);
+  $("outnote").innerHTML=(S.length?`<p>${TL(`ขั้นงานในสมุดวิธีของ /xsuperagent: สำเร็จ ${S.filter(x=>x.ok).length} จาก ${S.length} ขั้น`,`Steps in the method book of /xsuperagent: ${S.filter(x=>x.ok).length} of ${S.length} succeeded`)}${few(S.length)}</p>`:"")+`<p>${TL("ผลงานกรองตามวันที่ของงานนั้นเอง “มีผลบันทึก” คือการใช้ที่จับคู่กับแหล่งผลงานได้","Results are filtered by the date of the job itself. “With a recorded result” means the use could be matched to its result.")}</p>`;
+
+  table("t-use",[{t:TL("เริ่มเมื่อ","Started at"),v:r=>r.at,h:r=>`<span class="nw">${thAt(r.at)}</span>`+subH(tag(r.command)+"<br>"+esc(name(r.project)))},{t:TL("คำสั่ง","Command"),v:r=>r.command,h:r=>tag(r.command),w:1},{t:TL("เริ่มแบบ","Started"),v:r=>HOW[r.how],w:1},{t:TL("โปรแกรม","Program"),v:r=>name(r.project),h:r=>nameH(r.project),cls:"name",w:1},cT,cM,{...col("agent",r=>r.agents),w:1},{t:TL("สถานะ","Status"),v:r=>+(r.status==="running"),h:r=>r.status==="running"?`<b>${STATUS.running}</b>`:STATUS.stopped},{t:TL("ผลงาน","Result"),v:u=>u.outcome&&u.outcome.done/u.outcome.total,h:u=>u.outcome?`${u.command==="xprojectmanager"?TL("agent จบ","agents finished"):TL("ถึงเป้า","reached")} ${f0(u.outcome.done)}/${f0(u.outcome.total)}`:u.command==="xresearch"?"–":NONE,cls:"nw",w:1},{t:"session",w:1,v:r=>r.session,h:r=>`<span title="${esc(r.session)}">${esc(r.session.slice(0,8))}</span>`}],U,
+    [null,f0(T.n)+TL(" ครั้ง"," uses"),"–",f0(byP.length)+TL(" โปรแกรม"," programs"),...sums,f0(T.agents),`${STATUS.running} ${f0(U.filter(u=>u.status==="running").length)}`,U.some(u=>u.outcome)?TL(`มีผล ${f0(U.filter(u=>u.outcome).length)} ครั้ง`,`${f0(U.filter(u=>u.outcome).length)} with a result`):NONE,f0(new Set(U.map(u=>u.session)).size)+TL(" session"," sessions")],{limit:30});
+}
+
+const seg=(id,get,set)=>{const b=[...$(id).children],paint=()=>b.forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===String(get())));b.forEach(x=>x.onclick=()=>{set(x.dataset.v);paint();render()});paint()};
+const opts=(id,all,list,f)=>{$(id).innerHTML=`<option value="">${all}</option>`+list.map(x=>`<option value="${esc(x)}">${esc(f(x))}</option>`).join("");$(id).onchange=e=>{F[id]=e.target.value;render()}};
+seg("cmd",()=>F.cmd,v=>F.cmd=v);
+opts("project",TL("ทุกโปรแกรม","All programs"),Object.keys(NAMES).sort((a,b)=>name(a).localeCompare(name(b),"th")),name);
+seg("days",()=>F.days,v=>F.days=+v);seg("metric",()=>metric,v=>metric=v);
+$("q").oninput=e=>{F.q=e.target.value.trim().toLowerCase();render()};
+const root=document.documentElement,mq=matchMedia("(prefers-color-scheme:dark)"),dark=()=>root.dataset.theme?root.dataset.theme==="dark":mq.matches,label=()=>$("theme").textContent=dark()?TL("โหมดสว่าง","Light mode"):TL("โหมดมืด","Dark mode");
+try{const t=localStorage.getItem("usage-theme");if(t==="dark"||t==="light")root.dataset.theme=t}catch(e){}
+$("theme").onclick=()=>{root.dataset.theme=dark()?"light":"dark";try{localStorage.setItem("usage-theme",root.dataset.theme)}catch(e){}label()};mq.addEventListener("change",label);label();
+let wide=innerWidth;addEventListener("resize",()=>{if((wide<700)!==(innerWidth<700))render();wide=innerWidth});
+$("asof").textContent=TL(`ข้อมูลถึง ${thAt(D.until)} น.`,`Data until ${thAt(D.until)}`)+(D.uses.length?`${TL(" การใช้ครั้งแรกที่พบ",". First use found:")} ${thFull(D.uses[0].at)}`:"");
+const H=D.health,miss=Object.entries({jobs:TL("งานที่ปิดแล้วของ /xsuperagent","closed jobs of /xsuperagent"),methods:TL("สมุดวิธีของ /xsuperagent","method book of /xsuperagent"),team:TL("งานของทีม /xprojectmanager","work of the /xprojectmanager team")}).filter(([k])=>!H.sources[k]).map(x=>x[1]);
+$("health").textContent=E?`Read ${f0(H.files)} files, skipped ${f0(H.bad_lines)} broken lines`+(H.bad_lines?` in ${f0(H.bad_files)} files`:"")+(H.odd_records?`, skipped ${f0(H.odd_records)} records with odd values`:"")+(miss.length?`. No data yet from: ${miss.join(", ")}`:"")+(H.unpriced.length?`. Models without a price count as 0 TU: ${H.unpriced.join(", ")}`:""):`อ่าน ${f0(H.files)} ไฟล์ ข้ามบรรทัดที่เสีย ${f0(H.bad_lines)} บรรทัด`+(H.bad_lines?` ใน ${f0(H.bad_files)} ไฟล์`:"")+(H.odd_records?` ข้าม record ที่ค่าผิดปกติ ${f0(H.odd_records)} รายการ`:"")+(miss.length?` แหล่งที่ยังไม่มีข้อมูล: ${miss.join(", ")}`:"")+(H.unpriced.length?` รุ่นที่ไม่มีราคา จึงนับ TU เป็น 0: ${H.unpriced.join(", ")}`:"");
+if(D.uses.length||D.outcomes.length)render();else{document.querySelector(".wrap").classList.add("first");$("first").hidden=false;$("firstfit").innerHTML=D.commands.map(c=>`<div class="card"><h3>${tag(c)}</h3><p>${FIT[c]}</p></div>`).join("")}
+</script>
+</body>
+</html>

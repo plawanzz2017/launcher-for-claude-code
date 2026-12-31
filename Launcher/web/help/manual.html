@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>คู่มือ Launcher</title>
+<style>
+:root { color-scheme: light dark; --bg: #fbfcfb; --text: #17211b; --muted: #57635b; --line: #dbe3dd; --soft: #eef4f0; --green: #0d7a3e; --warn: #8a5200; --warnbg: #fdf3e1; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0d1210; --text: #e6ece8; --muted: #9aa8a0; --line: #26312b; --soft: #151d19; --green: #45d68a; --warn: #f0b95c; --warnbg: #241c0f; } }
+* { box-sizing: border-box; }
+body { margin: 0; font: 17px/1.75 "Leelawadee UI", "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); }
+.wrap { display: grid; grid-template-columns: 250px minmax(0, 780px); gap: 56px; max-width: 1160px; margin: 0 auto; padding: 40px 24px 100px; }
+nav { position: sticky; top: 24px; align-self: start; max-height: calc(100vh - 48px); overflow: auto; font-size: 15px; }
+nav b { display: block; margin: 0 0 6px; } nav a { display: block; padding: 4px 0; color: var(--muted); text-decoration: none; } nav a:hover { color: var(--green); }
+nav b + a { margin-top: 0; } nav b:not(:first-child) { margin-top: 20px; }
+h1 { font-size: 34px; line-height: 1.3; margin: 0 0 8px; } h2 { font-size: 25px; line-height: 1.4; margin: 64px 0 12px; scroll-margin-top: 20px; } h3 { font-size: 19px; margin: 32px 0 6px; }
+p { margin: 0 0 14px; } .lead { color: var(--muted); font-size: 18px; } li { margin: 5px 0; } ol, ul { padding-left: 26px; }
+a { color: var(--green); } code { font: 14.5px/1.5 "Cascadia Mono", Consolas, monospace; background: var(--soft); padding: 2px 6px; border-radius: 4px; overflow-wrap: anywhere; }
+table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 16px; } th, td { text-align: left; vertical-align: top; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); } th { font-weight: 600; color: var(--muted); }
+figure { margin: 22px 0; } figure img, video { display: block; width: 100%; border: 1px solid var(--line); border-radius: 6px; } figcaption { color: var(--muted); font-size: 15px; margin-top: 6px; }
+.note { background: var(--warnbg); color: var(--warn); padding: 12px 16px; border-radius: 6px; margin: 16px 0; }
+details { border-bottom: 1px solid var(--line); padding: 12px 0; } summary { cursor: pointer; font-weight: 600; } details p, details ol, details ul { margin-top: 10px; }
+@media (max-width: 860px) { .wrap { display: block; padding: 24px 18px 80px; } nav { position: static; max-height: none; margin-bottom: 32px; } .scroll { overflow-x: auto; } }
+@media print { nav, video { display: none; } .wrap { display: block; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav aria-label="สารบัญ">
+  <b>ติดตั้ง</b>
+  <a href="#before">สิ่งที่ต้องมีก่อน</a><a href="#install">ติดตั้งทีละหน้า</a><a href="#first">เปิดครั้งแรก</a>
+  <b>ใช้งาน</b>
+  <a href="#screen">หน้าจอหลัก</a><a href="#run">เปิด ปิด และดู log</a><a href="#new">สร้างโปรแกรมใหม่</a><a href="#claude">คุยกับ Claude</a><a href="#ask">ตอบคำถามของ Claude</a><a href="#x">คำสั่ง x</a><a href="#jobpick">เลือกแบบงาน</a><a href="#long">ทำงานยาวๆ</a><a href="#flow">หน้า Flow</a><a href="#results">ผลทดลองแต่ละแบบ</a><a href="#usage">นับการใช้คำสั่ง</a><a href="#skill">Skill และการแก้ไข</a><a href="#checklist">Checklist</a>
+  <b>ดูแล</b>
+  <a href="#folders">โฟลเดอร์โปรเจกต์</a><a href="#delete">การลบไฟล์</a><a href="#change">ปรับ อัปเดต เลิกใช้</a><a href="#trouble">แก้ปัญหา</a><a href="#safe">ความปลอดภัยและลิขสิทธิ์</a>
+</nav>
+<main>
+<p><a href="en/manual.html" lang="en">English</a></p>
+<h1>คู่มือ Launcher</h1>
+<p class="lead">หน้าเว็บในเครื่องของคุณที่รวมทุกโปรแกรมไว้ที่เดียว เปิด ปิด ดู log และใช้ Claude Code เป็น tab</p>
+<figure><video controls preload="none" poster="2-start.jpg" src="2-start.mp4"></video><figcaption>วิดีโอแนะนำหน้าจอ วิดีโอเรื่องอื่นอยู่ในหัวข้อที่เกี่ยวข้อง และที่ปุ่ม "วิธีใช้" ในโปรแกรม</figcaption></figure>
+
+<h2 id="before">สิ่งที่ต้องมีก่อน</h2>
+<p>ใช้ได้บน Windows 10 และ 11 ตัวติดตั้งจะตรวจให้ในหน้าแรก ถ้าขาดอะไรให้เปิด PowerShell แล้ววางคำสั่งในตาราง</p>
+<div class="scroll"><table>
+<tr><th>โปรแกรม</th><th>ใช้ทำอะไร</th><th>คำสั่งติดตั้ง</th></tr>
+<tr><td>Python 3.10 ขึ้นไป</td><td>ตัว Launcher เขียนด้วย Python</td><td><code>winget install --source winget Python.Python.3.12</code></td></tr>
+<tr><td>PowerShell 7</td><td>เปิดและปิดโปรแกรม</td><td><code>winget install --source winget Microsoft.PowerShell</code></td></tr>
+<tr><td>Claude Code</td><td>ผู้ช่วยเขียนโปรแกรมใน tab ต้องมีบัญชี Claude ของคุณเอง</td><td><code>irm https://claude.ai/install.ps1 | iex</code></td></tr>
+<tr><td>Git (ไม่บังคับ)</td><td>เก็บประวัติโปรแกรม</td><td><code>winget install --source winget Git.Git</code></td></tr>
+<tr><td>Windows Terminal (ไม่บังคับ)</td><td>ใช้กับคำสั่ง <code>/wtgrid</code> เท่านั้น</td><td><code>winget install --source winget Microsoft.WindowsTerminal</code></td></tr>
+</table></div>
+<p>ยังไม่ต้อง login ตอนนี้ หน้าสุดท้ายของตัวติดตั้งมีคำสั่งให้ทำครั้งเดียว</p>
+
+<h2 id="install">ติดตั้งทีละหน้า</h2>
+<figure><video controls preload="none" poster="1-install.jpg" src="1-install.mp4"></video></figure>
+<ol>
+<li><b>แตกไฟล์ ZIP</b> ไว้ที่ไหนก็ได้ แล้วดับเบิลคลิก <code>setup.cmd</code> หน้าติดตั้งจะเปิดในเบราว์เซอร์ อย่าปิดหน้าต่างดำจนกว่าจะเสร็จ<br>ถ้า Windows ถามว่าไม่รู้จักผู้เผยแพร่ (Unknown Publisher) ให้กด <b>Run</b> ถ้าเครื่องยังไม่มี Python หน้าต่างดำจะถามว่าให้ลงเลยหรือไม่ กด <code>Y</code></li>
+<li><b>ตรวจเครื่อง</b> ทุกข้อที่ต้องมีต้องเป็นเครื่องหมายถูก ลงเพิ่มแล้วกด "ตรวจอีกครั้ง"</li>
+<li><b>โฟลเดอร์ติดตั้ง</b> เช่น <code>D:\Launcher</code> ทุกอย่างของโปรแกรมอยู่ในนี้</li>
+<li><b>โฟลเดอร์โปรเจกต์</b> ที่เก็บงานของคุณ เช่น <code>D:\Work</code> ใส่ได้หลายที่</li>
+<li><b>ตัวเลือก</b> ติ๊กเท่าที่อยากได้ ข้อที่ขึ้นว่า "ต้องมี" เอาออกไม่ได้</li>
+<li><b>คำสั่ง x</b> และ <b>Skill</b> เลือกเป็นกลุ่มหรือค้นหาทีละตัว ไม่แน่ใจใช้ค่าที่ติ๊กมาให้</li>
+<li><b>การลบ</b> ตั้งคำยืนยันของคุณเอง อ่านต่อที่ <a href="#delete">การลบไฟล์</a></li>
+<li><b>สรุป</b> ตรวจแล้วกดติดตั้ง ใช้เวลาไม่กี่นาทีและต้องต่ออินเทอร์เน็ต</li>
+</ol>
+<div class="note">ถ้า Windows ขึ้นหน้าต่าง "Windows protected your PC" เป็นเพราะไฟล์นี้ไม่ได้เซ็นชื่อผู้พัฒนา ตรวจก่อนว่าได้ไฟล์มาจากคนที่คุณรู้จัก แล้วกด More info › Run anyway</div>
+
+<h2 id="first">เปิดครั้งแรก</h2>
+<p>กด Start พิมพ์ <code>Launcher</code> แล้วกด Enter หน้าเว็บจะเปิดในเบราว์เซอร์ ถ้าไม่ได้ติ๊กทางลัดไว้ ให้ดับเบิลคลิก <code>Launcher\docs\open.vbs</code> ในโฟลเดอร์ติดตั้ง</p>
+<p>ปิดเบราว์เซอร์ได้โดยโปรแกรมและ tab ของ Claude ยังทำงานต่อ เปิดหน้าใหม่ก็กลับมาที่เดิม</p>
+
+<h2 id="screen">หน้าจอหลัก</h2>
+<figure><img src="img-main.jpg" alt="หน้าแรกของ Launcher แสดงรายการโปรแกรม"></figure>
+<ul>
+<li><b>แถบบนสุด</b> ปุ่มคำสั่งทั้งหมด ด้านขวาคือวิธีใช้ ภาษา (<b>EN</b> / ไทย) ธีมมืดหรือสว่าง ขนาดตัวหนังสือ และปุ่มสแกนใหม่</li>
+<li><b>แถวถัดมา</b> ช่องค้นหาและตัวกรองตามสถานะ</li>
+<li><b>ตรงกลาง</b> โปรแกรมหนึ่งตัวต่อหนึ่งแถว จุดเขียวคือรันอยู่ คลิกหัวตารางเพื่อเรียงลำดับ</li>
+<li><b>แถบล่าง</b> tab ของ Claude ที่เปิดอยู่ กด "ทั้งหมด" เพื่อกลับมาหน้ารายการ</li>
+</ul>
+<p>ตัวเลขหัวหน้าจอหลังเปิด Claude: <b>5h</b> และ <b>wk</b> คือโควตาบัญชี Claude ที่ใช้ไปในรอบ 5 ชั่วโมงและรอบสัปดาห์ ถัดไปคือ CPU, RAM และพื้นที่ดิสก์</p>
+
+<h2 id="run">เปิด ปิด และดู log</h2>
+<ol>
+<li>กด <b>Start</b> ที่แถวของโปรแกรม รอจนจุดเป็นสีเขียว</li>
+<li>กด <b>เปิด</b> เพื่อดูหน้าเว็บของโปรแกรมนั้น</li>
+<li>กด <b>Stop</b> เมื่อเลิกใช้</li>
+</ol>
+<p>ไอคอนท้ายแถวเรียงจากซ้าย: เปิด Terminal, เปิด Claude ในหน้าต่างแยก, เปิดโฟลเดอร์, ดู log และส่งขึ้น GitHub</p>
+<p>โปรแกรมจะขึ้นในรายการเมื่ออยู่ในโฟลเดอร์โปรเจกต์ และมีไฟล์ <code>docs\start.ps1</code> สำหรับโปรแกรมที่มีอยู่แล้ว ให้เปิด Claude ในโฟลเดอร์นั้นแล้วบอกว่า "สร้างสคริปต์ start/stop ให้โปรแกรมนี้"</p>
+
+<h2 id="new">สร้างโปรแกรมใหม่</h2>
+<figure><video controls preload="none" poster="3-new.jpg" src="3-new.mp4"></video></figure>
+<p>กดปุ่ม <b>โปรแกรมใหม่</b> ที่แถบบนสุด ใส่ชื่อ ที่มา โหมดเริ่ม และแพลตฟอร์ม แล้วกดสร้าง จะได้โฟลเดอร์ เลขพอร์ตที่ไม่ชนกับโปรแกรมอื่น สคริปต์ start/stop และ checklist</p>
+<table>
+<tr><th>โหมดเริ่ม</th><th>เหมาะกับ</th></tr>
+<tr><td>คุยก่อน → design</td><td>ยังไม่ชัดว่าอยากได้แบบไหน</td></tr>
+<tr><td>mockup ก่อน</td><td>อยากเห็นหน้าตาก่อนเขียนจริง</td></tr>
+<tr><td>dev เลย</td><td>งานเล็กหรือรู้ชัดแล้ว</td></tr>
+</table>
+
+<h2 id="claude">คุยกับ Claude</h2>
+<figure><video controls preload="none" poster="4-claude.jpg" src="4-claude.mp4"></video></figure>
+<ol>
+<li>ติ๊กช่องหน้าโปรแกรม แล้วกด <b>เปิด web tab</b> ที่มุมขวาล่าง ติ๊กหลายตัวพร้อมกันได้</li>
+<li>ครั้งแรกของแต่ละโฟลเดอร์ Claude จะถามว่าเชื่อถือไหม ถ้าเป็นงานของคุณกด <b>Yes, I trust this folder</b></li>
+<li>ถ้าถามต่อว่าจะเพิ่มโฟลเดอร์ <code>kit</code> ไหม กด <b>Yes, add it</b> โฟลเดอร์นี้เก็บ skill และคำสั่งของ Launcher คำตอบนี้มีผลเฉพาะ tab นั้น ถ้าไม่อยากตอบทุกครั้ง ให้เปิด PowerShell ในโฟลเดอร์ <code>kit</code> ที่ติดตั้งไว้ พิมพ์ <code>pwsh -ExecutionPolicy Bypass -File claude.ps1</code> แล้วกด Yes หนึ่งครั้ง</li>
+<li>พิมพ์สิ่งที่อยากให้ทำ กด <b>Enter</b> เพื่อส่ง หรือ <b>Shift+Enter</b> เพื่อขึ้นบรรทัดใหม่</li>
+<li>แนบรูปด้วย <b>Ctrl+V</b> ลากไฟล์มาวาง หรือกดปุ่ม Image / File</li>
+</ol>
+<p>ป้ายเหนือช่องพิมพ์บอกสถานะ: กำลังทำงาน รอคำตอบจากคุณ หรือพร้อมรับงาน ปุ่ม <b>Terminal</b> สลับไปดูหน้าจอจริงของ Claude</p>
+<p>เมื่อบทสนทนายาวเกินไป Claude Code ย่อให้เองแล้วทำต่อ ถ้าอยากเริ่มบทสนทนาใหม่เอง พิมพ์ <code>/handoff</code> ให้จดสรุปไว้ก่อน แล้วพิมพ์ <code>/clear</code></p>
+<p>ปิด tab ด้วย × สองครั้ง Claude และงานที่เปิดจาก tab นั้นจะหยุดด้วย</p>
+
+<h2 id="ask">ตอบคำถามของ Claude</h2>
+<figure><img src="img-ask.jpg" alt="กล่องคำถามของ Claude พร้อมตัวเลือก"></figure>
+<ol>
+<li>กดเลือกคำตอบทีละข้อ อยากอธิบายเพิ่มให้พิมพ์ในช่องหมายเหตุ<b>ก่อน</b>กดเลือก</li>
+<li>ครบทุกข้อแล้วกด <b>✔ ส่งคำตอบ</b> ถ้ายังไม่กด Claude จะยังไม่ได้รับ</li>
+</ol>
+<p>บางครั้ง Claude Code เปิดกล่องของตัวเองขึ้นมา เช่น <i>Teach auto mode about your environment?</i> ถามว่าจะให้สอนโหมด auto เรื่องเครื่องของคุณหรือไม่ เลือก <b>Not now</b> ได้โดยไม่มีผลเสีย ระหว่างที่กล่องเปิดอยู่ ข้อความที่พิมพ์จะยังไม่ถูกส่ง และค้างอยู่ในช่องให้ส่งใหม่หลังเลือกแล้ว</p>
+<p>ถ้ากล่องคำถามไม่ตรงกับจอของ Claude โปรแกรมจะไม่ส่งอะไร และเปิดหน้า Terminal ให้ตอบตรงนั้นแทน</p>
+
+<h2 id="x">คำสั่ง x</h2>
+<figure><video controls preload="none" poster="5-commands.jpg" src="5-commands.mp4"></video></figure>
+<p>พิมพ์ในช่องข้อความของ tab คำสั่งที่มีขึ้นกับที่เลือกไว้ตอนติดตั้ง</p>
+<div class="scroll"><table>
+<tr><th>คำสั่ง</th><th>ทำอะไร</th></tr>
+<tr><td><code>/xpcb</code></td><td>ให้ Claude ดูรูปที่เพิ่ง copy ไว้ พิมพ์คำถามต่อท้ายได้</td></tr>
+<tr><td><code>/xtcb</code></td><td>ให้ Claude อ่านข้อความยาวที่ copy ไว้</td></tr>
+<tr><td><code>/xshot 2</code></td><td>ให้ Claude ดูภาพหน้าจอ 2 ภาพล่าสุด</td></tr>
+<tr><td><code>/xsuperagent &lt;งาน&gt;</code></td><td>Claude ตัวเดียวทำทั้งงาน ตั้งเป้าที่วัดได้ก่อน และมีผู้ตรวจตอนจบ <a href="#super">อ่านต่อ</a></td></tr>
+<tr><td><code>/xprojectmanager &lt;งาน&gt;</code></td><td>เรียกหัวหน้าทีมเขียนโปรแกรม แจกงานให้ agent ออกแบบ เขียน ตรวจ แก้บั๊ก ทดสอบ และดูความปลอดภัย เหมาะกับงานหลายขั้น ใช้ token มากกว่าปกติ</td></tr>
+<tr><td><code>/xresearch &lt;เรื่อง&gt;</code></td><td>ค้นคว้าจากหลายแหล่งแล้วสรุปเป็นเอกสารใน <code>docs\research</code> ไม่แก้โปรแกรม</td></tr>
+<tr><td><code>/xautohandoff</code></td><td>ทำงานใน checklist ต่อเนื่องจนหมด คำถามจะจดไว้ให้ตอบทีหลัง</td></tr>
+<tr><td><code>/xstophandoff</code></td><td>ออกจากโหมดทำงานต่อเนื่อง</td></tr>
+<tr><td><code>/xq2one &lt;คำถาม&gt;</code></td><td>ตอบสั้นเฉพาะคำถามนี้ ไม่ทำงานต่อ</td></tr>
+<tr><td><code>/handoff</code></td><td>สรุปงานลง <code>PROGRESS.md</code> ให้ทำต่อรอบหน้าได้ ใช้ก่อน <code>/clear</code></td></tr>
+<tr><td><code>/xhandoff</code></td><td>เหมือน handoff และเก็บบทสนทนาเป็นไฟล์</td></tr>
+<tr><td><code>/sk &lt;เรื่อง&gt;</code></td><td>ค้นและเรียก skill</td></tr>
+<tr><td><code>/xtoken</code></td><td>ดูปริมาณ token ที่ใช้</td></tr>
+<tr><td><code>/wtgrid</code></td><td>เปิด Windows Terminal หลายช่อง</td></tr>
+<tr><td><code>/xedit</code></td><td>เพิ่ม แก้ หรือเอาคำสั่ง x ออก</td></tr>
+</table></div>
+
+<h3 id="jobpick">เลือกแบบงานด้วยปุ่ม 🧭</h3>
+<p>ไม่ต้องจำคำสั่ง กด <b>🧭 แบบงาน</b> เหนือช่องข้อความ เลือกว่าเป็นงานเขียนโปรแกรมหรือค้นคว้า แล้วเลือกตัวเลือกย่อย คำสั่งจะขึ้นในช่องข้อความให้เห็น พิมพ์งานต่อท้ายแล้วกด Enter ตัวเลือกที่กดไว้ให้แล้วคือแบบที่แนะนำ</p>
+<div class="scroll"><table>
+<tr><th>งาน</th><th>แบบ</th><th>เหมาะกับ</th></tr>
+<tr><td rowspan="2">เขียนโปรแกรม</td><td>ทำคนเดียว มีผู้ตรวจตอนจบ (แนะนำ)</td><td>งานที่บอกได้ว่าเสร็จแล้วต้องได้อะไร และจบในรอบเดียว</td></tr>
+<tr><td>ทีมโปรแกรม</td><td>โปรแกรมที่คนอื่นใช้ รับไฟล์จากคนอื่น หรือแตะเงิน สิทธิ์ ฐานข้อมูล เลือกเฉพาะขั้นได้ เช่น หาสาเหตุ bug หรือตรวจโค้ด</td></tr>
+<tr><td rowspan="2">ค้นคว้า</td><td>ทีมค้นคว้า แบบเร็ว (แนะนำ)</td><td>คำตอบที่จะส่งต่อ หรือต้องย้อนดูได้ว่ามาจากหน้าไหน เลือกแบบปกติหรือลึกได้</td></tr>
+<tr><td>ถาม Claude ตรง ๆ</td><td>คำตอบที่ใช้เองวันนี้</td></tr>
+</table></div>
+<p>คำสั่งที่ไม่ได้ติดตั้งจะไม่แสดงให้เลือก ดูตัวเลขของแต่ละแบบที่ <a href="#results">ผลทดลอง</a></p>
+
+<h3 id="super">ทำคนเดียว มีผู้ตรวจ: <code>/xsuperagent</code></h3>
+<p>Claude ตัวเดียวทำทั้งงาน แต่ต้องบอกเป้าหมายที่วัดได้ก่อนเริ่ม ถ้างานเสี่ยงจะถามผู้คุม 4 ตัว (เป้าหมาย ธุรกิจ ระบบ ความรู้) ก่อนลงมือ และมีผู้ตรวจอ่านงานตอนจบ วิธีที่ถูกและเร็วจะถูกจำไว้ใช้กับงานถัดไป</p>
+<ul>
+<li>ค่าเริ่มต้นคือทุก tab ทำงานแบบนี้อยู่แล้ว พิมพ์งานได้เลย เปลี่ยนได้ที่ปุ่ม <b>ปรับตัวเลือก</b></li>
+<li>งานจะตรงใจขึ้นถ้าบอกว่าเสร็จแล้วต้องได้อะไร เช่น "ทำหน้ารายงานยอดขาย ต้องกรองตามเดือนได้ และยอดรวมตรงกับไฟล์นี้"</li>
+<li><code>/xsuperagent ต่อ</code> ทำงานที่ค้าง และ <code>/xsuperagent ปิด</code> ปิดโหมดนี้เฉพาะ tab นั้น</li>
+</ul>
+
+<h3 id="long">ทำงานยาวๆ จนจบ</h3>
+<p>ปกติ Claude หยุดถามได้ระหว่างทาง ถ้าอยากให้ทำจนจบเอง ให้สั่งแบบยาวๆ ทำได้ 2 ทาง</p>
+<ul>
+<li>กดปุ่ม <b>Super Agent</b> <b>เขียนโปรแกรม</b> หรือ <b>ค้นคว้า</b> ที่แถบบนของหน้า Flow คำสั่งจะขึ้นในช่องพิมพ์ให้ พิมพ์งานต่อท้ายแล้วกด Enter</li>
+<li>กดปุ่ม 🧭 แล้วเลือก <b>ยาวๆ จนจบ</b> หรือพิมพ์เอง เช่น <code>/xsuperagent ยาวๆ ทำหน้ารายงานยอดขาย</code></li>
+</ul>
+<p>ถ้ากดปุ่มแล้วส่งเลยโดยไม่พิมพ์งาน Claude จะทำงานที่ค้างใน checklist แทน ระหว่างทำแบบนี้</p>
+<ul>
+<li>Claude ไม่หยุดถาม คำถามจะจดไว้ใน checklist พร้อมสิ่งที่เลือกไปก่อน</li>
+<li>บทสนทนายาวเกินไประบบย่อให้ แล้ว Claude กลับมาทำต่อในแบบเดิมเอง</li>
+<li>skill ที่ Claude เรียกใช้จะไม่เด้งหน้าต่างถามอนุมัติ</li>
+<li>งานค้นคว้าจะหยุดที่ร่าง รอให้คุณอนุมัติเสมอ</li>
+<li>เลิกได้ด้วย <code>/xstophandoff</code> ถ้าไม่ได้สั่ง โหมดนี้ปิดเองใน 24 ชั่วโมง</li>
+</ul>
+
+<h2 id="flow">หน้า Flow: ดูว่าใครทำอะไรอยู่</h2>
+<figure><video controls preload="none" poster="7-flow.jpg" src="7-flow.mp4"></video></figure>
+<p>เปิด web tab แล้วกดปุ่ม <b>Flow</b> เหนือช่องทางขวา หน้านี้อัปเดตเองทุก 4 วินาที</p>
+<table>
+<tr><th>ส่วน</th><th>บอกอะไร</th></tr>
+<tr><td>แถบบน</td><td>ปุ่มสั่งงานยาวๆ 3 แบบ และช่องค้นหางาน agent หรือคำถาม</td></tr>
+<tr><td>แถวตัวเลข</td><td>ความคืบหน้าจาก checklist งานที่เหลือ เวลาที่คาดว่าเสร็จ คำถามค้าง และข้อผิดพลาด</td></tr>
+<tr><td>แผนภาพ</td><td>กล่องละ 1 agent สีฟ้า = กำลังทำ เขียว = เสร็จแล้ว แดง = มีปัญหา เหลือง = รอคุณ เทา = ยังไม่ได้ใช้</td></tr>
+<tr><td>ปุ่ม Super Agent / เขียนโปรแกรม / ค้นคว้า ในแผนภาพ</td><td>สลับดูแผนภาพของแต่ละแบบ</td></tr>
+<tr><td>การ์ตูน 4 ช่อง</td><td>ข้อความล่าสุดที่ agent คุยกัน กดเพื่ออ่านเต็มและดูย้อนหลัง</td></tr>
+<tr><td>ช่องทางขวา</td><td>agent ที่ทำงานอยู่ คำถามที่จดไว้ และงานที่ติด</td></tr>
+<tr><td>📘 ตำราวิธีและงานที่ผ่านมา</td><td>วิธีที่ super agent เคยใช้แล้วได้ผล พร้อมเวลาและ token จริง</td></tr>
+</table>
+<p>โปรแกรมที่ยังไม่เคยเปิด Claude จะเห็นแผนภาพสีเทา ข้อมูลอ่านจากบันทึกของ Claude Code ในเครื่องคุณ และเก็บไว้ที่ <code>state\live</code> ในโฟลเดอร์ติดตั้ง ไม่ส่งออกไปไหน</p>
+
+<h2 id="results">ผลทดลองของแต่ละแบบ</h2>
+<p>ผู้ทำ Launcher ให้แต่ละแบบทำงานจากใบสั่งเดียวกันเมื่อ 31 ธ.ค. 2026 แล้วตรวจด้วยเฉลยชุดเดียวกัน ตัวเลือกที่กดไว้ให้ในปุ่ม 🧭 มาจากผลนี้</p>
+<h3>งานเขียนโปรแกรม</h3>
+<p>ทั้งสามแบบคิดเลขถูกเท่ากันทุกรอบ ต่างกันที่ราคาและความทนต่อข้อมูลแปลก</p>
+<div class="scroll"><table>
+<tr><th>งาน</th><th>ทำคนเดียว มีผู้ตรวจ<br><code>/xsuperagent</code></th><th>ทีมโปรแกรม<br><code>/xprojectmanager</code></th><th>สั่ง Claude ตรง ๆ</th></tr>
+<tr><td>หน้ารายงาน รอบ 1</td><td>13.1 นาที · 0.87 ล้าน · $3.58</td><td>21.3 นาที · 1.78 ล้าน · $7.45</td><td>10.4 นาที · 0.59 ล้าน · $2.36</td></tr>
+<tr><td>หน้ารายงาน รอบ 2</td><td>22.0 นาที · 0.74 ล้าน · $2.98</td><td>37.3 นาที · 1.48 ล้าน · $6.04</td><td>26.9 นาที · 0.74 ล้าน · $2.96</td></tr>
+<tr><td>โปรแกรมวางแผนวัตถุดิบ</td><td>15.8 นาที · 0.91 ล้าน · $3.68</td><td>28.6 นาที · 1.66 ล้าน · $6.75</td><td>16.1 นาที · 0.86 ล้าน · $3.45</td></tr>
+<tr><td>ข้อมูลผิดปกติ 24 แบบ (หน้ารายงาน)</td><td>ล้ม 1 และ 2 แบบ</td><td>ไม่ล้มเลย</td><td>ล้ม 4 และ 3 แบบ</td></tr>
+<tr><td>test ที่เขียนมาให้ (รอบ 2 และโปรแกรมวางแผน)</td><td>12 และ 19</td><td>57 และ 67</td><td>11 และ 46</td></tr>
+</table></div>
+<ul>
+<li><b>งานทั่วไปที่บอกผลลัพธ์ได้ชัด:</b> ใช้ <code>/xsuperagent</code> ราคาใกล้กับสั่งตรง ๆ และมีคนอ่านงานซ้ำ</li>
+<li><b>โปรแกรมที่คนอื่นใช้ หรือรับไฟล์จากคนอื่น:</b> ใช้ <code>/xprojectmanager</code> แพงกว่าราว 2 เท่า แต่ทนข้อมูลแปลกที่สุด</li>
+</ul>
+<h3>งานค้นคว้า</h3>
+<p>ทุกแบบแนะนำทางเลือกเดียวกัน คะแนนมาจากผู้ตรวจ 2 ตัวที่ไม่รู้ว่าใครเขียน</p>
+<div class="scroll"><table>
+<tr><th>คำถาม</th><th><code>/xresearch</code> เร็ว</th><th><code>/xresearch</code> ปกติ</th><th>ถาม Claude ตรง ๆ</th></tr>
+<tr><td>แผนย้ายเครื่อง server (เต็ม 24)</td><td>21.5 และ 22<br>7.0 นาที · 0.60 ล้าน · $2.61</td><td>22.5 และ 23<br>23.5 นาที · 3.74 ล้าน · $15.66</td><td>23 และ 23<br>7.5 นาที · 0.60 ล้าน · $2.44</td></tr>
+<tr><td>เก็บข้อมูลเป็น JSON หรือ SQLite (เต็ม 20) ครั้งที่ 1</td><td>18.5 และ 18.5<br>16.1 นาที · 0.78 ล้าน · $3.28</td><td>ไม่ได้ทดลอง</td><td>18.5 และ 18<br>12.5 นาที · 0.35 ล้าน · $1.39</td></tr>
+<tr><td>คำถามเดียวกัน ครั้งที่ 2</td><td>18.5 และ 18<br>7.8 นาที · 0.60 ล้าน · $2.58</td><td>ไม่ได้ทดลอง</td><td>ไม่ได้ทดลอง</td></tr>
+</table></div>
+<ul>
+<li><b>ใช้เองวันนี้:</b> ถาม Claude ตรง ๆ คะแนนเท่ากันในราคาที่ต่ำกว่าหรือเท่ากัน</li>
+<li><b>จะส่งต่อให้คนอื่น:</b> ใช้ <code>/xresearch</code> แบบเร็ว ทุกข้อย้อนถึงแหล่งได้และมีคนตรวจแหล่งซ้ำ</li>
+</ul>
+<div class="note"><b>อ่านผลนี้อย่างระวัง:</b> แต่ละช่องทดลองครั้งเดียว ส่วนต่างเล็ก ๆ จึงสรุปไม่ได้ และเครื่องมีงานอื่นรันอยู่ด้วย ให้ดู token มากกว่าเวลา <code>/xsuperagent</code> ที่คุณได้คือตัวเดียวกับที่วัด ตัดเฉพาะส่วนที่ใช้ได้แค่กับเครื่องของผู้ทำออก ส่วน <code>/xprojectmanager</code> และ <code>/xresearch</code> ในชุดนี้เบากว่าตัวที่วัด ตัวเลขของสองคำสั่งนี้จึงเป็นแนวทางเท่านั้น</div>
+<p>"ล้าน" คือ token รวมของทุก agent เทียบเป็น input token ของ Claude Opus 5.6 ส่วนราคาเป็นค่าที่ Claude Code แสดง ผู้ใช้แบบสมาชิกไม่ได้จ่ายตามนี้</p>
+
+
+<h2 id="usage">นับการใช้คำสั่ง</h2>
+<p>ปุ่ม <b>การใช้คำสั่ง</b> ที่แถบบนสุดเปิดหน้าสรุปว่าคุณใช้ <code>/xsuperagent</code> <code>/xprojectmanager</code> และ <code>/xresearch</code> กี่ครั้ง กับโปรแกรมไหน ใช้เวลาและ token เท่าไร ตัวเลขทั้งหมดมาจากการใช้งานของคุณในเครื่องนี้</p>
+<ul>
+<li>กดหัวตารางเพื่อเรียง เลือกช่วงเวลาหรือโปรแกรม และพิมพ์ค้นหาได้</li>
+<li>TU คือ token ทุกชนิดคิดรวมตามราคา API เทียบกันได้ข้ามโมเดล ไม่ใช่เงินที่คุณจ่ายจริง</li>
+<li>แบบที่ใช้ไม่ถึง 5 ครั้ง หน้านี้จะบอกว่ายังสรุปไม่ได้</li>
+<li>Claude Code ลบบันทึกเก่าเองตามค่าเริ่มต้น 30 วัน การใช้ที่เก่ากว่านั้นจึงไม่อยู่ในหน้านี้</li>
+</ul>
+
+<h2 id="skill">Skill</h2>
+<p>Skill คือวิธีทำงานเฉพาะเรื่องที่ Claude เปิดอ่านเมื่องานตรงกัน เช่น ทำ Excel ทดสอบโปรแกรม หรือวิเคราะห์งบ ปกติไม่ต้องสั่ง Claude เลือกเอง อยากเจาะจงใช้ <code>/sk งบกระแสเงินสด</code></p>
+<h3 id="skill-pick">เลือกส่วนที่จะใช้ก่อนเริ่มงาน</h3>
+<p>ถ้าติ๊ก "ถามก่อนใช้ skill" ตอนติดตั้ง จะมีหน้าต่างขึ้นก่อนที่ Claude จะใช้ skill และก่อนที่คำสั่ง x ที่คุณพิมพ์จะเริ่ม</p>
+<figure><img src="img-pick.jpg" alt="หน้าต่างเลือกส่วนของ xprojectmanager รายการอยู่ซ้าย ข้อความอยู่ขวา"></figure>
+<ol>
+<li>คลิกช่องติ๊กเพื่อเอาหรือไม่เอาส่วนนั้น ทีมของ <code>/xprojectmanager</code> เลือกได้เป็นรายคน</li>
+<li>คลิกชื่อส่วน แล้วแก้ข้อความทางขวา หรือกด <b>+ เพิ่มส่วน</b> กับ <b>+ เพิ่มคนในทีม</b></li>
+<li>กด <b>เริ่มงาน</b> เพื่อใช้เฉพาะครั้งนี้ หรือกด <b>บันทึกเป็นค่าประจำ</b> ก่อน เพื่อใช้แบบนี้ทุกครั้ง ฉบับเดิมถูกสำรองไว้</li>
+</ol>
+<p>ติ๊ก <b>ไม่ต้องถามอีก</b> แล้วจะใช้ค่าประจำทันทีโดยไม่ขึ้นหน้าต่าง ถ้าไม่ตอบใน 14 นาที คำสั่งที่คุณพิมพ์จะเริ่มเอง ส่วน skill ที่ Claude ขอใช้จะไม่ได้รับอนุมัติ</p>
+<h3 id="skill-edit">ดูและแก้ไข skill</h3>
+<figure><img src="img-skills.jpg" alt="หน้า Skill ทั้งหมด รายชื่ออยู่ซ้าย เนื้อหาอยู่ขวา"></figure>
+<ol>
+<li>กดปุ่ม <b>Skill ทั้งหมด</b> ค้นหาด้วยชื่อหรือคำไทย หรือเลือกกลุ่ม</li>
+<li>แก้ข้อความทางขวา แล้วกด <b>บันทึก</b> หรือ Ctrl+S</li>
+<li>เปลี่ยนใจกด <b>ใช้ฉบับเดิม</b> ทุกครั้งที่บันทึกมีสำรองไว้ใน <code>state\skill-edits</code></li>
+</ol>
+<p>บรรทัด <code>description</code> สำคัญที่สุด เพราะ Claude ใช้เลือกว่าจะหยิบ skill ไหน บรรทัด <code>name</code> เปลี่ยนไม่ได้ ฉบับที่แก้มีผลกับ tab ที่เปิดใหม่ และยังอยู่หลังอัปเดต</p>
+<p>Skill เป็นแนวทาง ไม่ใช่คำรับรองจากผู้เชี่ยวชาญ เรื่องบัญชี กฎหมาย และสุขภาพให้ผู้รู้จริงตรวจก่อนนำไปใช้</p>
+
+<h2 id="checklist">Checklist</h2>
+<p>ถ้าเลือกไว้ตอนติดตั้ง โปรแกรมที่อยู่ในโฟลเดอร์โปรเจกต์โดยตรงจะได้ไฟล์ <code>&lt;ชื่อโปรแกรม&gt;_Project_Checklist.xlsx</code> เองเมื่อเปิด Claude ครั้งแรก Claude จดงานและความคืบหน้าในไฟล์นี้ และหน้ารายการแสดงเป็นเปอร์เซ็นต์ในช่อง "งาน"</p>
+
+<h2 id="folders">โฟลเดอร์โปรเจกต์</h2>
+<figure><video controls preload="none" poster="6-folders.jpg" src="6-folders.mp4"></video></figure>
+<p>ปุ่ม <b>โฟลเดอร์โปรเจกต์</b> ติ๊กเพื่อแสดงหรือซ่อน เพิ่มที่ใหม่ได้ตลอด การซ่อนไม่แตะไฟล์ข้างใน โปรแกรมใหม่จะสร้างในโฟลเดอร์หลัก</p>
+
+<h2 id="delete">การลบไฟล์</h2>
+<p>เมื่อเปิดตัวกันลบ คำสั่งลบไฟล์ ฐานข้อมูล หรือประวัติ git ของ Claude จะถูกหยุด เว้นแต่ข้อความล่าสุดของคุณมีคำยืนยันที่ตั้งไว้ โปรแกรมเก็บเฉพาะรหัสที่ย้อนกลับเป็นคำไม่ได้</p>
+<ul>
+<li>เลือกคำที่ไม่พิมพ์โดยบังเอิญ อย่างน้อย 4 ตัวอักษร</li>
+<li>ลืมคำ: รัน <code>setup.cmd</code> แล้วตั้งใหม่ในหน้า "การลบ"</li>
+</ul>
+<div class="note">ตัวกันนี้ช่วยกันพลาด แต่ไม่เห็นการลบที่ซ่อนอยู่ในไฟล์สคริปต์ ควรสำรองงานสำคัญไว้เสมอ</div>
+
+<h2 id="change">ปรับ อัปเดต และเลิกใช้</h2>
+<ul>
+<li><b>ปรับตัวเลือก</b> กดปุ่ม <b>ปรับตัวเลือก</b> หรือรัน <code>setup.cmd</code> แล้วเลือกโฟลเดอร์เดิม ค่าที่เคยเลือกยังอยู่ เสร็จแล้วกดปุ่ม <b>Restart</b></li>
+<li><b>อัปเดต</b> แตก ZIP รุ่นใหม่ รัน <code>setup.cmd</code> จากชุดใหม่ แล้วเลือกโฟลเดอร์ติดตั้งเดิม ถ้าคุณเคยแก้ไฟล์ของ Launcher เอง ไฟล์นั้นจะถูกแทนด้วยรุ่นใหม่ ตัวที่คุณแก้เก็บไว้ในโฟลเดอร์ <code>backup</code></li>
+<li><b>เลิกใช้</b> รัน <code>Launcher\docs\stop.ps1</code> แล้วลบโฟลเดอร์ติดตั้งและทางลัดใน Start Menu งานในโฟลเดอร์โปรเจกต์ยังอยู่ครบ</li>
+</ul>
+<p>การตั้งค่า Claude เดิมในเครื่อง (<code>.claude</code>) ไม่ถูกแก้ Skill และคำสั่งชุดนี้มีเฉพาะใน Claude ที่เปิดจาก Launcher</p>
+
+<h2 id="trouble">แก้ปัญหา</h2>
+<details><summary>เปิด Launcher แล้วหน้าเว็บไม่ขึ้น</summary><ol><li>รอ 15 วินาที แล้วเปิดจาก Start Menu อีกครั้ง</li><li>ดูไฟล์ในโฟลเดอร์ <code>Launcher\docs\logs</code> ไฟล์ที่ลงท้าย <code>.err.log</code> บอกสาเหตุ</li><li>รัน <code>setup.cmd</code> แล้วติดตั้งทับโฟลเดอร์เดิม</li></ol></details>
+<details><summary>กด Start แล้วขึ้น Error</summary><p>กดไอคอน log ท้ายแถว คัดลอกข้อความมาให้ Claude ใน tab ของโปรแกรมนั้น แล้วบอกว่า "แก้ให้เปิดได้"</p></details>
+<details><summary>ปุ่มในแถวขึ้นว่า "ไม่มี start"</summary><p>โปรแกรมยังไม่มี <code>docs\start.ps1</code> เปิด Claude ในโฟลเดอร์นั้น แล้วสั่งให้สร้างสคริปต์ start/stop</p></details>
+<details><summary>ส่งข้อความแล้ว Claude ไม่ตอบ</summary><p>กดปุ่ม <b>Terminal</b> ดูหน้าจอจริง อาจมีคำถามค้างอยู่ หรือโควตาเต็ม ถ้าขึ้นให้ login ให้พิมพ์ <code>/login</code> ในหน้านั้น</p></details>
+<details><summary>ตอบคำถามแล้วส่งไม่ไป</summary><p>อย่ากดเลขซ้ำหลายครั้ง กดปุ่ม <b>Terminal</b> แล้วตอบบนหน้าจอของ Claude โดยตรง</p></details>
+<details><summary>ลงหรือเอา skill ออกแล้วยังไม่เปลี่ยน</summary><p>กดปุ่ม Restart หนึ่งครั้ง tab ที่เปิดอยู่จะปิดแล้วเปิดกลับมาให้</p></details>
+
+<h2 id="safe">ความปลอดภัยและลิขสิทธิ์</h2>
+<ul>
+<li>Launcher เปิดได้จากเครื่องนี้เท่านั้นและไม่มีหน้า login อย่าตั้งค่าให้เครื่องอื่นเข้าถึง</li>
+<li>ข้อความที่พิมพ์ใน tab ส่งไปที่ Claude ตามบัญชีของคุณ อย่าใส่รหัสผ่านหรือข้อมูลลับ</li>
+<li>ใช้และแก้ไขได้ แต่ห้ามใช้เพื่อการค้า ตาม PolyForm Noncommercial 1.0.0 ในไฟล์ <code>LICENSE.md</code></li>
+</ul>
+</main>
+</div>
+</body>
+</html>

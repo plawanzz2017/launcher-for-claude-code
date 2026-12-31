@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ทีม Agent — สด</title>
+<script>
+// colours and language before the first paint: until the scripts at the end had run, a dark English Launcher showed a white Thai page (2026-12-31)
+(() => { const r = document.documentElement, show = () => r.classList.remove("wait"); try { r.dataset.theme = localStorage.getItem("liveTheme") || "light";
+  if (location.pathname.startsWith("/xpm-live/") && (parent.LANG || localStorage.getItem("launcher.lang")) === "en") { r.classList.add("wait"); addEventListener("DOMContentLoaded", show); setTimeout(show, 4000); } } catch (e) { show(); } })();
+</script>
+<style>
+  html.wait{background:var(--bg)} html.wait body{visibility:hidden}
+  /* ?embed=1 (Launcher Flow pane): one program only - no tabs, title or theme button (theme comes from Launcher) */
+  html.embed #tabs,html.embed header h1,html.embed #theme{display:none}
+  :root{--bg:#f6f7f9;--panel:#fff;--panel2:#f0f2f5;--line:#e3e6eb;--text:#1b1f24;--muted:#6a7380;
+    --accent:#2f6fed;--ok:#1f9d55;--warn:#b27a00;--bad:#d64545;--idle:#aab2bd;
+    --accent-bg:rgba(47,111,237,.10);--ok-bg:rgba(31,157,85,.10);--warn-bg:rgba(201,138,0,.12);--bad-bg:rgba(214,69,69,.10);
+    --f-act:rgba(120,165,255,.6);--f-ok:rgba(110,200,150,.6);--f-todo:rgba(205,210,218,.6);--f-bad:rgba(240,120,120,.6);--f-wait:rgba(240,195,90,.6);
+    --mono:ui-monospace,"Cascadia Code",Consolas,monospace}
+  html[data-theme=dark]{--bg:#0f1216;--panel:#171b21;--panel2:#1e232b;--line:#262c35;--text:#e6e9ee;--muted:#8a93a0;
+    --accent:#5b8cff;--ok:#3cc47c;--warn:#e0a82e;--bad:#ff6b6b;--idle:#4a525e;
+    --accent-bg:rgba(91,140,255,.14);--ok-bg:rgba(60,196,124,.12);--warn-bg:rgba(224,168,46,.13);--bad-bg:rgba(255,107,107,.12);
+    --f-act:rgba(47,95,200,.6);--f-ok:rgba(30,125,75,.6);--f-todo:rgba(62,70,82,.6);--f-bad:rgba(170,45,45,.6);--f-wait:rgba(160,110,20,.6)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,"Segoe UI","Noto Sans Thai",sans-serif}
+  header{display:flex;align-items:center;gap:14px;padding:10px 18px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}
+  header h1{font-size:16px;margin:0}
+  .live{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+  .live i{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:blink 1.2s steps(3) infinite}
+  .live.stale i{background:var(--bad);animation:none} .live.stale{color:var(--bad)}
+  @keyframes blink{50%{opacity:.25}}
+  .search{margin-left:auto}
+  /* the three ways as long runs, one press each (user, 2026-12-31); only inside Launcher */
+  .ways{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 auto} .ways[hidden]{display:none} .ways>span{font-size:12px;color:var(--muted);white-space:nowrap}
+  .ways button{display:inline-flex;align-items:center;gap:6px;padding:4px 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel2);color:var(--text);font:600 13px/20px inherit;font-family:inherit;white-space:nowrap;cursor:pointer}
+  .ways button:hover,.ways button:focus-visible{border-color:var(--accent);background:var(--accent-bg)} .ways button.done{border-color:var(--ok);background:var(--ok-bg)}
+  .ways:not([hidden])+.search{margin-left:0} @media (max-width:760px){.ways>span{display:none} html.embed header{flex-wrap:wrap}}
+  .theme{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:5px 10px;cursor:pointer;font:inherit}
+  .cn{box-shadow:0 1px 2px rgba(0,0,0,.06)} .search input{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:5px 10px;width:220px}
+  nav{display:flex;gap:4px;padding:8px 18px 0;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--panel)}
+  nav button{display:flex;align-items:center;gap:7px;padding:7px 12px;border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;background:var(--panel2);color:var(--muted);cursor:pointer;white-space:nowrap;font:inherit}
+  nav button.on{background:var(--bg);color:var(--text);font-weight:600;position:relative;top:1px}
+  nav .sd{width:9px;height:9px;border-radius:50%;background:var(--idle)}
+  .sd.run{background:var(--accent);animation:blink 1.2s steps(3) infinite} .sd.ask{background:var(--warn);animation:blink .8s steps(2) infinite} .sd.bad{background:var(--bad)}
+  nav .bd{font-size:11px;padding:0 6px;border-radius:9px;background:var(--panel);color:var(--muted)}
+  nav .bd.w{background:var(--warn-bg);color:var(--warn)} nav .bd.b{background:var(--bad-bg);color:var(--bad)} nav .bd.a{background:var(--accent-bg);color:var(--accent)}
+  main{padding:14px 18px 40px;max-width:1800px;margin:0 auto}
+  .empty{padding:60px;text-align:center;color:var(--muted)}
+  .kpis{display:grid;grid-template-columns:2.2fr repeat(7,1fr);gap:10px;margin-bottom:12px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+  .kpi .l{font-size:11px;color:var(--muted)} .kpi .v{font-size:20px;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .kpi .s{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar{height:8px;border-radius:5px;background:var(--panel2);overflow:hidden;margin-top:6px;display:flex}
+  .bar span{display:block;height:100%;transition:width .8s} .bar .d{background:var(--ok)} .bar .p{background:var(--accent)} .bar .k{background:var(--bad)}
+  .v.warn{color:var(--warn)} .v.bad{color:var(--bad)} .v.acc{color:var(--accent)} .v.ok{color:var(--ok)}
+  .askbox{background:var(--warn-bg);border:1px solid var(--warn);border-radius:12px;padding:10px 14px;margin-bottom:12px;animation:askin .5s}
+  html.embed #askbox{display:none}   /* the Launcher lays the question over this page (user 2026-12-28) */
+  .askbox b{color:var(--warn)} .askbox ol{margin:6px 0 0;padding-left:20px} .askbox .op{font-size:12px;color:var(--muted)}
+  @keyframes askin{from{opacity:0;transform:translateY(-6px)}}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+  .card h3{margin:0 0 8px;font-size:13px;display:flex;gap:8px;align-items:center} .flowcard>h3{flex-wrap:wrap} .flowcard>h3,.stlg span{white-space:nowrap} .card h3 .c{font-weight:400;color:var(--muted);font-size:12px}
+  .cv{position:relative;height:560px;overflow:hidden;border-radius:10px;background:radial-gradient(var(--line) 1px,transparent 1px) 0 0/22px 22px;cursor:grab}
+  .cv.drag{cursor:grabbing}
+  #world{position:absolute;left:0;top:0;width:1700px;height:680px;transform-origin:0 0}
+  svg.ed{position:absolute;left:0;top:0;width:1700px;height:680px;overflow:visible;pointer-events:none}
+  .edge{fill:none;stroke:var(--idle);stroke-width:1.6;opacity:.75}
+  .edge.loop{stroke-dasharray:5 5} .edge.q{stroke:var(--warn);stroke-dasharray:4 5}
+  /* every endless animation moves in steps on a 0.1 s grid: a single smooth one makes Chrome redraw
+     the whole page 60 times a second (measured 2026-12-28) */
+  .edge.act{stroke:var(--accent);opacity:1;stroke-width:3.5;stroke-dasharray:10 7;animation:flow .6s steps(6) infinite}
+  .edge.qact{stroke:var(--warn);opacity:1;stroke-width:3.5;stroke-dasharray:10 7;animation:flow .6s steps(6) infinite}
+  @media (prefers-reduced-motion:reduce){.edge.act,.edge.qact,.cn.hit{animation:none} .pk{display:none} html .cn.act::after,html .cn.wait::after{animation-duration:2.4s}}
+  @keyframes flow{to{stroke-dashoffset:-17}}
+  .pk{animation:ride 2.4s steps(24) infinite} @keyframes ride{from{offset-distance:0%}to{offset-distance:100%}}
+  .pk{fill:var(--accent)} .pk.w{fill:var(--warn)}
+  .elabel{font:11px system-ui,"Segoe UI","Noto Sans Thai",sans-serif;fill:var(--muted);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+  .grp{position:absolute;border:1px dashed var(--line);border-radius:14px;pointer-events:none}
+  .grp b{position:absolute;top:-10px;left:12px;background:var(--panel);padding:0 6px;font-size:11px;color:var(--muted);font-weight:600}
+  .cn{position:absolute;display:flex;gap:10px;align-items:center;padding:8px 12px;text-align:left;background:var(--panel2);border:2px solid var(--idle);border-radius:12px;color:var(--text);font:inherit}
+  .cn{background:var(--f-todo)} .cn.ok{border-color:var(--ok);background:var(--f-ok)} .cn.act{border-color:var(--accent);background:var(--f-act)} .cn.bad{border-color:var(--bad);background:var(--f-bad)} .cn.wait{border-color:var(--warn);background:var(--f-wait)}
+  /* the glow is drawn once and only fades */
+  .cn.act::after,.cn.wait::after{content:"";position:absolute;inset:-2px;border-radius:inherit;pointer-events:none;opacity:0;animation:glow 1.2s steps(6) infinite;box-shadow:0 0 0 3px var(--accent),0 0 22px 6px var(--accent)}
+  .cn.wait::after{box-shadow:0 0 0 3px var(--warn),0 0 22px 6px var(--warn)} @keyframes glow{50%{opacity:1}}
+  .cn.lead{border-width:3px}
+  /* the scientists box lists everyone dispatched in this job, each with own state (user 2026-12-27) */
+  .cn.multi .ic{display:none} .cn.multi .t2{white-space:normal;display:flex;flex-wrap:wrap;gap:3px;margin:3px 0;overflow:visible}
+  .sc{font-size:11px;line-height:15px;padding:0 5px;border-radius:6px;border:1px solid var(--idle);background:var(--panel);color:var(--text);font-weight:600;overflow-wrap:anywhere}
+  .sc.done{border-color:var(--ok)} .sc.run{border-color:var(--accent);border-width:2px;background:var(--f-act)} .sc.bad{border-color:var(--bad);background:var(--bad-bg)}
+  .sc.old{color:var(--muted);font-weight:400;border-style:dashed}
+  html.embed .sc{font-size:12px;line-height:16px}
+  .cn.circ,.cn.gate{border-radius:50%;padding:0;justify-content:center;font-weight:700}
+  .cn.circ{font-size:22px} .cn.gate{font-size:12px;border-style:dashed;color:var(--muted)}
+  .cn .ic{font-size:22px;line-height:1;flex:none} .cn .tx{min-width:0;flex:1}
+  .cn .t1{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cn .t2,.cn .t3{font-size:11px;color:var(--muted);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cn.act .t2,.cn.bad .t2,.cn.wait .t2,.cn.ok .t2{color:var(--text);font-weight:600} .cn.act .t3,.cn.bad .t3,.cn.wait .t3,.cn.ok .t3{color:var(--text);opacity:.8}
+  .stlg{display:inline-flex;gap:6px;font-weight:400;font-size:11px;color:var(--text)} .stlg i{display:inline-block;width:11px;height:11px;border-radius:3px;border:1px solid;margin-right:3px;vertical-align:-1px}
+  .stlg .act{background:var(--f-act);border-color:var(--accent)} .stlg .ok{background:var(--f-ok);border-color:var(--ok)} .stlg .todo{background:var(--f-todo);border-color:var(--idle)} .stlg .bad{background:var(--f-bad);border-color:var(--bad)} .stlg .wait{background:var(--f-wait);border-color:var(--warn)}
+  .cn .n{position:absolute;top:-8px;right:-8px;background:var(--accent);color:#fff;font-size:11px;border-radius:9px;padding:0 6px;font-weight:700}
+  .cn.hit{animation:hit .6s ease-out}
+  @keyframes hit{35%{transform:scale(1.07)}}
+  /* working / waiting nodes blink clearly (user 2026-12-22): glow + brighter fill, no movement */
+  .cvtools{position:absolute;right:8px;top:8px;display:flex;gap:4px;z-index:2}
+  .cvtools button{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:6px;width:28px;height:28px;cursor:pointer}
+  .list{display:flex;flex-direction:column;gap:6px;max-height:250px;overflow:auto}
+  .it{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:8px;background:var(--panel2);font-size:12px}
+  .it.new{animation:tickin .5s}
+  .it .ic{font-size:16px} .it .m{min-width:0;flex:1} .it .t{font-weight:600} .it .d{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .it .tm{font-family:var(--mono);color:var(--accent);white-space:nowrap}
+  .it.w{background:var(--warn-bg)} .it.b{background:var(--bad-bg)}
+  @keyframes tickin{from{opacity:0;transform:translateX(-10px)}}
+  .side{display:flex;flex-direction:column;gap:12px;min-width:0}
+  .muted{color:var(--muted);font-size:12px}
+  .tl{position:relative;margin-top:4px}
+  .lane{display:grid;grid-template-columns:150px 1fr;align-items:center;height:22px;font-size:12px}
+  .lane .tr{position:relative;height:14px;background:var(--panel2);border-radius:4px}
+  .lane .bx{position:absolute;top:0;height:14px;border-radius:4px;background:var(--ok);opacity:.85;min-width:2px}
+  .lane .bx.run{background:var(--accent);animation:blink 1.2s steps(3) infinite} .lane .bx.stall{background:var(--bad)} .lane .bx.lost{background:var(--idle)}
+  .lane>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tlax{display:grid;grid-template-columns:150px 1fr;font-size:10px;color:var(--muted)} .tlax div{display:flex;justify-content:space-between}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+  th{cursor:pointer;user-select:none;color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--panel)}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  td.wrap{white-space:normal;min-width:260px}
+  tr.total td{font-weight:700;background:var(--panel2)}
+  .st{padding:1px 8px;border-radius:9px;font-size:11px}
+  .st.done{background:var(--ok-bg);color:var(--ok)} .st.prog{background:var(--accent-bg);color:var(--accent)} .st.block{background:var(--bad-bg);color:var(--bad)} .st.todo{background:var(--panel2);color:var(--muted)}
+  .tbl{max-height:420px;overflow:auto}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  @media (max-width:1200px){.grid,.row2{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(3,1fr)}}
+  /* agent conversation as a four-panel comic under the Flow (user 2026-12-24); full text in the popup */
+  .flowcard{display:flex;flex-direction:column}
+  /* the Flow card sets the row height; a long side column scrolls inside it instead of stretching the comic off screen (user 2026-12-24) */
+  @media (min-width:1201px){.side{height:0;min-height:100%;overflow-y:auto} .side>.card{flex:none}}
+  #comic{flex:none;height:240px;margin-top:10px;display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:8px}
+  .pn{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;border:3px solid #15171c;border-radius:6px;color:#15171c;
+    background:radial-gradient(hsl(var(--h) 80% 60%/.5) 1.6px,transparent 1.8px) 0 0/9px 9px,linear-gradient(hsl(var(--h) 85% 86%),hsl(var(--h) 80% 70%));font-family:"Comic Sans MS","Segoe UI","Noto Sans Thai",sans-serif}
+  html[data-theme=dark] .pn{border-color:#000;box-shadow:0 0 0 1px var(--idle);background:radial-gradient(hsl(var(--h) 40% 55%/.35) 1.6px,transparent 1.8px) 0 0/9px 9px,linear-gradient(hsl(var(--h) 25% 36%),hsl(var(--h) 30% 17%))}
+  .pn:last-child{box-shadow:0 0 0 2px hsl(var(--h) 85% 60%)!important}
+  .pn .cap{display:flex;gap:5px;align-items:center;padding:2px 6px;background:#fff3b0;border-bottom:2px solid #15171c;font-size:11px;white-space:nowrap;overflow:hidden}
+  .pn .cap b{background:var(--k);color:var(--kt);border-radius:3px;padding:0 5px} .pn .cap b,.pn .cap i{overflow:hidden;text-overflow:ellipsis} .pn .cap b{flex:0 1 auto} .pn .cap i{flex:0 3 auto;margin-left:auto;font-style:normal;opacity:.7}
+  /* date and time on a strip along the bottom, not in the bubble (user 2026-12-25) */
+  .pn .when{flex:none;padding:1px 6px;background:#fff3b0;border-top:2px solid #15171c;text-align:center;font:700 11px var(--mono);color:#15171c;white-space:nowrap;overflow:hidden}
+  .bb{position:relative;margin:7px 7px 0;padding:5px 9px 4px;background:#fff;color:#15171c;border:2px solid #15171c;border-radius:14px;font:inherit;font-size:12.5px;line-height:1.3;text-align:left;cursor:pointer;flex:none}
+  .bb::before,.bb::after{content:"";position:absolute;left:26px;border:solid transparent}
+  .bb::before{bottom:-12px;border-width:12px 9px 0 3px;border-top-color:#15171c} .bb::after{bottom:-8px;left:28px;border-width:9px 6px 0 2px;border-top-color:#fff}
+  .bb:hover,.bb:focus-visible{background:#fffbe0;outline:2px solid var(--accent)}
+  .bb .bt{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+  .stage{flex:1;min-height:0;display:flex;justify-content:space-between;align-items:flex-end;position:relative;padding-top:12px}
+  .actor{height:100%;max-height:150px;min-width:0;flex:0 1 auto;max-width:58%} .actor.listen{transform:scaleX(-1);max-width:40%;height:80%;opacity:.92}
+  .stage em{position:absolute;right:6px;top:4px;font-size:13px;font-weight:700;color:#ffe14d;-webkit-text-stroke:3px #15171c;paint-order:stroke fill;transform:rotate(7deg)}
+  /* cartoon motion in steps (few repaints): body, eyes and mouth for all, the prop moves by role */
+  .actor g,.actor .mouth,.actor .bub{transform-box:view-box}
+  .bob{animation:bob 1.2s steps(3) infinite alternate} .eyes{transform-origin:50px 40px;animation:wink 3.6s steps(1) infinite}
+  .mouth{transform-origin:50px 50px;animation:talk .5s steps(2) infinite alternate}
+  .prop{transform-origin:66px 78px;animation:1.1s steps(4) infinite alternate}
+  .act-wave .prop{animation-name:wave} .act-type .prop{animation-name:type;animation-duration:.24s;animation-timing-function:steps(2)} .act-sweep .prop{animation-name:sweep;animation-duration:1.5s}
+  .act-shake .prop{animation-name:shake;animation-duration:.4s} .act-pulse .prop{animation-name:pop;transform-origin:83px 62px} .act-swing .prop{animation-name:swing;animation-duration:.7s} .act-fly .prop{animation-name:fly}
+  .bub{animation:bub 1s steps(5) infinite} .b2{animation-delay:.5s}
+  @keyframes bob{to{transform:translateY(3px)}} @keyframes wink{0%,92%{transform:none}93%,100%{transform:scaleY(.1)}} @keyframes talk{to{transform:scaleY(.25)}}
+  @keyframes wave{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}} @keyframes type{to{transform:translateY(-3px)}} @keyframes sweep{from{transform:translate(-9px,3px)}to{transform:translate(4px,-7px)}}
+  @keyframes shake{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}} @keyframes pop{to{transform:scale(1.14)}} @keyframes swing{from{transform:rotate(-20deg)}to{transform:rotate(14deg)}}
+  @keyframes fly{from{transform:translateY(5px)}to{transform:translateY(-12px)}} @keyframes bub{to{transform:translateY(-20px);opacity:0}}
+  .pn.new{animation:panel .45s cubic-bezier(.3,1.6,.6,1)} @keyframes panel{from{transform:scale(.6) rotate(4deg);opacity:0}}
+  #talk{width:min(980px,96vw);height:min(86vh,900px);padding:0;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text)}
+  #talk[open]{display:flex;flex-direction:column} #talk::backdrop{background:rgba(0,0,0,.55)}
+  .tkh{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)} .tkh b{flex:1}
+  .tkh input,.tkh button,.mb .tr{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:4px 10px;font:12px system-ui} .tkh button,.mb .tr{cursor:pointer}
+  /* a counter opens its list over the page (user 2026-12-28) */
+  .kpi[data-list]{cursor:pointer!important} .kpi[data-list]:hover,.kpi[data-list]:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  #lst{width:min(1000px,96vw);height:min(90vh,1000px);padding:0;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text)}
+  html.embed #lst{width:100vw;height:100vh;max-width:none;max-height:none;border:0;border-radius:0}
+  #lst[open]{display:flex;flex-direction:column} #lst::backdrop{background:rgba(0,0,0,.55)}
+  #lstN{padding:8px 14px 0;font-size:12px;color:var(--muted)} #lstB{flex:1;overflow:auto;padding:10px 14px 16px}
+  .li{border:1px solid var(--line);border-left:4px solid var(--c,var(--idle));border-radius:9px;padding:9px 12px;margin-bottom:9px;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+  .li.w{--c:var(--warn)} .li.b{--c:var(--bad)} .li .h{font-size:12px;color:var(--muted);font-weight:600} .li .n{margin-top:4px;color:var(--muted);font-size:13px}
+  .tsw{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;vertical-align:middle} .tsw button,#resOpen,#saOpen,#resBack{padding:4px 11px;border:0;background:var(--panel2);color:var(--text);font:inherit;font-size:12px;font-weight:400;cursor:pointer}
+  .tsw button[aria-selected=true]{background:var(--accent);color:#fff;font-weight:600} .tsw i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--idle);margin-right:6px} .tsw i.on{background:var(--ok);box-shadow:0 0 0 2px #fff6}
+  #resOpen,#saOpen,#resBack{border:1px solid var(--line);border-radius:8px;margin-left:6px} #resBack{margin:0 8px 0 0;padding:6px 11px;font-size:13px}
+  #sa h4{margin:16px 0 6px;font-size:14px} #sa table{width:100%;border-collapse:collapse;font-size:13px} #sa th,#sa td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top} #sa th{cursor:pointer;color:var(--muted);white-space:nowrap} #sa .nu{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap} #sa .tot td{font-weight:700;background:var(--panel2)}
+  #sa[open]{display:flex;flex-direction:column} #sa::backdrop{background:rgba(0,0,0,.55)} #saB{flex:1;min-height:0;overflow:auto;padding:4px 16px 16px}
+  #res,#sa{width:min(1000px,96vw);height:min(90vh,1000px);padding:0;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text)} html.embed #res,html.embed #sa{width:100vw;height:100vh;max-width:none;max-height:none;border:0;border-radius:0}
+  #res[open]{display:flex;flex-direction:column} #res::backdrop{background:rgba(0,0,0,.55)} #resB{flex:1;min-height:0;overflow:auto;padding:12px 16px} #resT{overflow-wrap:anywhere}
+  #resB .li{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:9px;padding:9px 12px;margin-bottom:9px} #resB .h{font-size:12px;color:var(--muted)} #resB .ok{color:var(--ok)} #resB .wt{color:var(--warn)} #resB details{margin-top:7px;font-size:13px} #resB summary{cursor:pointer;color:var(--muted)}
+  .rb{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px} .rb:empty{display:none} .rb button{padding:5px 11px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--text);font:inherit;font-size:13px;cursor:pointer;overflow-wrap:anywhere;text-align:left} .rb .go{border-color:var(--accent);font-weight:600}
+  #resB.rd{line-height:1.65;overflow-wrap:anywhere} #resB.rd>*{max-width:860px;margin-left:auto;margin-right:auto} .rd h2,.rd h3,.rd h4{margin:18px auto 6px} .rd p{margin:8px auto} .rd pre{white-space:pre-wrap;background:var(--panel2);padding:10px;border-radius:7px} .rd .mli{display:flex;gap:8px;margin:4px 0} .rd blockquote{border-left:3px solid var(--line);padding-left:10px;color:var(--muted)}
+  .rd .tw{overflow-x:auto;margin:10px auto} .rd table{border-collapse:collapse;font-size:13px} .rd td,.rd th{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top;overflow-wrap:normal} .rd th{background:var(--panel2)}
+  #resB.fr{padding:0;overflow:hidden} #resB.fr iframe{width:100%;max-width:none;height:100%;border:0;background:#fff}
+  .pk{margin-top:8px} .pk button{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;margin-top:5px;padding:8px 11px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--text);font:inherit;cursor:pointer}
+  .pk b{flex:none;width:16px;height:16px;margin-top:2px;border:2px solid var(--muted);border-radius:50%} .pk[data-multi="1"] b{border-radius:4px}
+  .pk button:hover{border-color:var(--ok)} .pk button[aria-checked="true"]{border-color:var(--ok)} .pk button[aria-checked="true"] b{background:var(--ok);border-color:var(--ok)}
+  .an{display:flex;gap:6px;margin-top:8px;align-items:flex-start} .an textarea{flex:1;min-width:0;min-height:36px;field-sizing:content;resize:vertical;padding:6px 9px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--text);font:inherit}
+  .an button,#lstGo{flex:none;padding:7px 12px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--text);font:inherit;font-size:13px;cursor:pointer} .li.has{--c:var(--ok)}
+  #lstS{display:flex;gap:12px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)} #lstS[hidden]{display:none} #lstM{flex:1;font-size:13px} #lstM.bad{color:var(--bad)}
+  #lstGo{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700} #lstGo[hidden]{display:none} #lstGo:disabled{opacity:.6;cursor:wait}
+  .li details{margin-top:4px;font-size:12px;color:var(--muted)} .li summary{cursor:pointer}
+  #talkList{flex:1;overflow:auto;padding:12px 14px;font-size:13px;line-height:1.5}
+  .mb{--c:hsl(var(--h) 75% 28%);border:1px solid var(--c);border-left-width:5px;border-radius:9px;padding:8px 10px;margin-bottom:10px;color:var(--c);background:hsl(var(--h) 60% 50%/.07)}
+  html[data-theme=dark] .mb{--c:hsl(var(--h) 80% 74%)} .mb[hidden],.mb .er[hidden]{display:none}
+  .mb>header{all:unset;display:flex;gap:8px;align-items:center;margin-bottom:5px;font-weight:700;font-size:12px} .mb>header b{background:var(--c);color:var(--panel);border-radius:4px;padding:1px 7px}
+  .mb .tr{margin-left:auto} .mb .tr[hidden]{display:none} .mb .tr:disabled{opacity:.7;cursor:wait} .mb .er{color:var(--bad);font-size:12px;margin-bottom:4px}
+  .mb .rw{display:flex;gap:10px;align-items:baseline} .mb .tx{flex:1;min-width:0;overflow-wrap:anywhere} .mb .ts{flex:none;font:11px var(--mono);color:var(--muted)}
+  .mb.new{animation:tickin .5s} .mb.pick{outline:2px solid var(--c)}
+  /* nobody works on it: grey; finished: the KPI strip too (user 2026-12-24) */
+  .flowcard.off .cv,.flowcard.off #comic:not(.intro){filter:grayscale(1);opacity:.55} .flowcard.off #comic *,.flowcard.off .cn::after{animation-play-state:paused!important}
+  .kpis.fin{filter:grayscale(1);opacity:.65} .pstat{font-size:12px;font-weight:600;color:var(--muted)} .pstat:empty{display:none}
+  .cn.idle{filter:grayscale(1);opacity:.6} .cn.circ.on{border-color:var(--accent);background:var(--f-act)}
+  .cn.multi.idle:has(.sc){filter:none;opacity:1}                 /* faded chips stay readable */
+  @media (prefers-reduced-motion:reduce){#comic *,.pn.new,.mb.new{animation:none!important}}
+  /* embed (Launcher Flow pane): KPIs as one strip of small chips, wraps to a 2nd line only when narrow; sub-line -> tooltip */
+  html.embed header{padding-top:4px;padding-bottom:4px}
+  /* embed Flow: fixed fitted view (no pan/zoom), bigger node text */
+  html.embed .cvtools{display:none} html.embed .cv{cursor:default;height:auto}
+  html.embed .cn{gap:8px;padding:6px 10px} html.embed .cn .ic{font-size:20px} html.embed .cn .t1{font-size:14px} html.embed .cn .t2,html.embed .cn .t3{font-size:12px}
+  html.embed .cn.gate{font-size:13px} html.embed .grp b{font-size:12px} html.embed .elabel{font-size:12px}
+  html.embed .kpis{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  html.embed .kpi{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;cursor:default}
+  html.embed .kpi .l{font-size:11px} html.embed .kpi .v{font-size:13px;line-height:20px} html.embed .kpi .v .muted{font-size:11px;font-weight:400}
+  html.embed .kpi .s{display:none} html.embed .kpi .bar{width:56px;height:6px;margin:0}
+  html.embed .kpi:has(.v.acc){background:var(--f-act);border-color:var(--accent)} html.embed .kpi:has(.v.ok){background:var(--f-ok);border-color:var(--ok)}
+  html.embed .kpi:has(.v.warn){background:var(--f-wait);border-color:var(--warn)} html.embed .kpi:has(.v.bad){background:var(--f-bad);border-color:var(--bad)}
+  html.embed .kpi:has(.v.acc) .v,html.embed .kpi:has(.v.ok) .v,html.embed .kpi:has(.v.warn) .v,html.embed .kpi:has(.v.bad) .v{color:var(--text)}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧭 ทีม Agent — สด</h1>
+  <span class="live" id="live"><i></i><span id="liveTx">กำลังโหลด…</span></span>
+  <div class="ways" id="ways" role="group" aria-label="ทำงานยาวๆ" hidden></div>
+  <label class="search"><input id="q" type="search" placeholder="ค้นหา task / agent / คำถาม…" aria-label="ค้นหา"></label>
+  <button class="theme" id="theme" aria-label="สลับสีสว่าง/มืด"></button>
+</header>
+<nav id="tabs" role="tablist"></nav>
+<main id="main"><div class="empty">ยังไม่มีข้อมูล ตัวเก็บข้อมูลกำลังเริ่ม รอสักครู่</div></main>
+
+<dialog id="lst" aria-labelledby="lstT"><div class="tkh"><b id="lstT"></b><input id="lstQ" type="search" placeholder="ค้นหา…" aria-label="ค้นหาในรายการ"><button id="lstX" aria-label="ปิด">✕</button></div><div id="lstN"></div><div id="lstB"></div><div id="lstS" hidden><span id="lstM" role="status"></span><button id="lstGo"></button></div></dialog>
+<dialog id="res" aria-labelledby="resT"><div class="tkh"><button id="resBack" hidden>← กลับ</button><b id="resT"></b><input id="resQ" type="search" placeholder="ค้นหาเรื่อง / ไฟล์…" aria-label="ค้นหางานค้นคว้า"><button id="resX" aria-label="ปิด">✕</button></div><div id="resB"></div></dialog>
+<dialog id="sa" aria-labelledby="saT"><div class="tkh"><b id="saT">📘 ตำราวิธีและงานที่ผ่านมา</b><input id="saQ" type="search" placeholder="ค้นหาวิธี / งาน…" aria-label="ค้นหาวิธีหรืองาน"><button id="saX" aria-label="ปิด">✕</button></div><div id="saB"></div></dialog>
+<dialog id="talk" aria-label="Agent conversation"><div class="tkh"><b>💬 Agent conversation · 10 newest</b><input id="talkQ" type="search" placeholder="Search…" aria-label="Search messages"><button id="talkX" aria-label="Close">✕</button></div><div id="talkList"></div></dialog>
+<script id="en">
+// English (user, 2026-12-31): inside the Launcher the page speaks the Launcher's language, with the Launcher's own switch (/i18n.js) and
+// table (/en.js) plus the texts of this page, which win. What people and Claude wrote is marked data-own (data-ownt: its tooltip) and stays.
+if (location.pathname.startsWith("/xpm-live/")) (() => {
+  let lang = ""; try { lang = parent.LANG || localStorage.getItem("launcher.lang"); } catch (e) { /* opened on its own */ }
+  if (lang !== "en") return;
+  document.documentElement.dataset.lang = "auto";
+  window.EN_PAGE = {
+  "ยังไม่มีข้อมูล ตัวเก็บข้อมูลกำลังเริ่ม รอสักครู่": "No data yet. The collector is starting, one moment",
+  "ตัวเก็บข้อมูลไม่ทำงาน ปิดแล้วเปิด Launcher ใหม่": "the collector is not running. Close the Launcher and open it again",
+  "บันทึกแล้ว": "Saved",
+  "ไม่รู้จักโปรแกรมนี้": "Unknown program",
+  "ไม่พบไฟล์นี้ในงานค้นคว้า": "This file is not among the research documents",
+  "ไฟล์ใหญ่เกินไป เปิดจากโฟลเดอร์แทน": "The file is too large, open it from its folder",
+  "แบ่งโจทย์เป็นคำถามย่อย แล้วให้คุณยืนยัน": "I split the question and you confirm the parts",
+  "ค้นคนละคำถาม พร้อมกัน": "We search one question each, at the same time",
+  "ส่งข้อเท็จจริงพร้อมลิงก์และวันที่": "We bring back facts with links and dates",
+  "เทียบแหล่ง เขียนร่างให้คุณดู แล้วบันทึกเอกสาร": "I compare the sources, show you a draft, then save the document",
+  "สมมติไว้": "Assumed", "เริ่ม": "Started", "ยกเลิก": "Cancelled",
+  "☀️ สว่าง": "☀️ Light", "🌙 มืด": "🌙 Dark", "ผู้ใช้": "User", "อนุมัติ": "Approve",
+  "เป้าหมาย": "Goal", "ผู้ลงมือ (1 ตัว)": "Worker (one only)", "ผู้ลงมือ": "Worker", "ที่ปรึกษาธุรกิจ": "Business adviser",
+  "ด่าน + ตำราวิธี": "Gate + method book", "รอตอบ": "waiting for an answer", "Flow สด": "Live flow", "สีพื้นของกล่อง = สถานะของ agent": "Box colour = state of the agent",
+  "ขยาย": "Zoom in", "ย่อ": "Zoom out", "พอดีจอ": "Fit", "ยังไม่ได้ทำ": "Not started",
+  "รอคุณ": "Waiting for you", "กำลังทำ": "In progress", "เสร็จแล้ว": "Done", "มีปัญหา": "Problem",
+  "เสร็จ": "Done", "ติด": "Blocked", "รอ": "To do", "⚙ กำลังทำงาน": "⚙ Working",
+  "❓ คำถาม": "❓ Questions", "🙋 รอคุณ": "🙋 Waiting for you", "⚠ Error / ติดขัด": "⚠ Errors / blocked", "⏱ Timeline 6 ชม.ล่าสุด": "⏱ Timeline, last 6 hours",
+  "แต่ละแถบ = agent 1 รอบ": "One bar = one agent run", "📰 ความเคลื่อนไหว": "📰 Activity", "📋 Task ทั้งหมด": "📋 All tasks", "✅ เสร็จแล้ว": "✅ Done",
+  "⏸ ไม่ได้ใช้งานตั้งแต่": "⏸ Not used since", "⏸ ไม่ได้ใช้งาน": "⏸ Not in use", "เงียบ": "Silent", "เงียบอยู่": "Silent",
+  "เพิ่งเสร็จ": "Just finished", "ไม่ได้ใช้ในงานนี้": "Not used in this job", "ยังไม่มีข้อมูล": "No data yet", "รอ agent ทำงาน": "Waiting for agents",
+  "งานหมดแล้ว · พัก": "No work left · parked", "task รอคุณ": "tasks for you", "session ปิด / หยุด": "Session closed / stopped", "กำลังสั่งงาน/ตรวจผล": "Giving orders / checking results",
+  "ทำเอง": "Doing it itself", "รอมา": "Waiting for", "loop เบื้องหลัง": "background loop", "หยุด": "Stopped",
+  "ว่าง": "Idle", "ปกติ": "usually", "คำถาม": "Questions", "ยังไม่เรียก": "not called yet",
+  "ข้อก่อน": "earlier", "กำลังตอบ": "Answering", "เงียบไป": "has been silent for", "ยังไม่ถูกถาม": "Not asked yet",
+  "ยังไม่ได้ตั้งเป้า": "No target set", "คุยหรืองานเล็ก ไม่ต้องตั้ง": "Not needed for talk or small work", "ยังไม่มีขั้นงาน": "No step yet", "ยังไม่ได้วัด": "Not measured yet",
+  "✓ ถึงเป้า": "✓ reached", "ไม่ถึงเป้า": "not reached", "/ เป้า": "/ target", "ตัววัด": "Measure",
+  "รอผู้คุมตอบ": "waiting for the advisers", "ผ่าน กำลังทำ": "passed, in progress", "รอคุณตัดสิน": "waiting for your decision", "ให้แก้ก่อน": "to be changed first",
+  "ขั้น": "Step", "ตรวจงาน": "Final check:", "รวดเดียว": "in one go", "พลาด": "failed",
+  "ตำรา": "book", "งานเล็ก": "small", "ถาม": "asked", "ถามแล้ว": "Asked",
+  "ยังไม่บันทึก": "Not saved yet", "หลังคุณอนุมัติ": "After you approve", "รอคุณตอบ": "Waiting for your answer",
+  "รอ agent": "Waiting for agents", "ตัดสินแทนไว้": "Decided for you:", "ความคืบหน้า": "Progress", "Agent ทำงานอยู่": "Agents working",
+  "งานที่เหลือ (ประมาณ)": "Work left (estimate)", "ประมาณการ ×": "Estimate ×", "(จริง/ประมาณ)": "(actual/estimate)", "คาดว่าเสร็จ": "Expected finish",
+  "ทำขนาน ~": "In parallel ~", "คลิกเพื่อดูรายการ": "Click for the list", "รอคุณตอบใน session มา": "has waited for your answer in the session for", "ไม่มี agent ทำงานตอนนี้": "No agent is working now",
+  "ไม่มีคำถามค้าง": "No open questions", "พักไว้ให้คุณตัดสิน/ทำ": "parked these for you to decide or do", "รายการ": "items", "ตัว": "agents",
+  "ผลตรวจไม่ผ่าน": "Check failed", "Agent เงียบไป": "Agent went silent", "งานเบื้องหลังหยุด": "Background work stopped", "ขอตัวเลือก": "Ask for choices",
+  "พิมพ์คำตอบ…": "Type an answer…", "คำตอบของ": "Answer to", "เลือกข้อเดียว": "Choose one", "ขอดูตัวเลือกก่อน ถามข้อนี้ใหม่ด้วย AskUserQuestion พร้อมตัวเลือก": "Show me the choices first: ask this again with AskUserQuestion and its choices",
+  "ข้อที่ไม่มีป้าย ⏳ คือ": "Those without ⏳ are the ones the", "ตัดสินแทนไปแล้วเพื่อให้งานเดินต่อ ถ้าไม่เห็นด้วยให้พิมพ์คำตอบของคุณในข้อนั้น": "has already decided for you so the work could go on. If you do not agree, type your answer there", "⏳ รอคุณตอบตอนนี้": "⏳ Waiting for your answer now", "เห็นด้วยตามนี้": "I agree with this",
+  "งานที่": "Tasks the", "พักไว้ให้คุณตัดสินหรือทำเอง": "parked for you to decide or do yourself", "หมายเหตุ (ข้อความเดิมถูกตัด ไม่ครบ)": "Note (the original text was cut)", "ประวัติ": "History",
+  "ที่รอฉัน": "waiting for me", "ไม่มีรายการ": "Nothing here", "ยังไม่ได้ส่ง — ตอบได้หลายข้อแล้วส่งครั้งเดียว": "Not sent yet. You can answer several and send them at once", "คำตอบให้ Claude": "answers to Claude",
+  "คำตอบของฉันจากหน้า Flow": "My answers from the Flow page", "บันทึกคำตอบลง checklist แล้วทำต่อตามนี้": "Record the answers in the checklist, then go on accordingly", "Launcher ไม่ตอบ — กด F5 แล้วส่งใหม่": "The Launcher does not answer. Press F5 and send again", "✔ ส่ง": "✔ Sent",
+  "คำตอบให้ Claude แล้ว ดูผลที่ช่องข้อความด้านซ้าย": "answers to Claude. See the messages on the left", "คุณ": "You", "แนะนำทีม": "Meet the team", "สั่งงานมาได้เลย ลงมือทำเองทั้งหมด": "Give me the work. I do all of it myself",
+  "คุมเป้าหมาย และตรวจงานก่อนส่ง": "I keep the goal and check the work before it goes out", "ดูว่าตัวเลขและกฎธุรกิจถูกต้อง": "I see that figures and business rules are right", "ดูความปลอดภัย และวิธีที่เร็วที่สุด": "I look after safety and the fastest way", "จดวิธีที่ถูกและเร็วไว้ใช้ซ้ำ": "I note the right, fast ways for next time",
+  "รับงานแล้วแบ่งให้ทีม": "I take the work and share it out", "เขียนโปรแกรมทีละชิ้น พร้อมเทสต์": "I write the program piece by piece, with tests", "ตรวจโค้ดก่อนผ่าน": "I review the code before it passes", "ทดสอบทั้งชุดก่อนส่ง": "I run every test before it goes out",
+  "รับโจทย์แล้วเลือกทีม": "I take the question and choose the team", "หาแหล่งข้อมูล": "I find the sources", "ตรวจทุกข้อกับแหล่งจริง": "I check every claim against its source", "เขียนรายงานให้อ่านง่าย": "I write a report that reads easily",
+  "แปลข้อความนี้เป็นไทย": "Translate this message to Thai", "เบราว์เซอร์นี้ไม่มีตัวแปลในเครื่อง (ต้องใช้ Chrome 138 ขึ้นไป)": "This browser has no translator of its own (needs Chrome 138 or later)", "เปิดตัวแปลไม่ได้": "The translator did not start", "🌐 ต้นฉบับ EN": "🌐 English original",
+  "🌐 แปลไทย": "🌐 To Thai", "กำลังแปล…": "Translating…", "โหลดตัวแปล": "Loading the translator", "กำลังแปล": "Translating",
+  "ตอนนี้": "now", "ไม่มีงานใน 6 ชม.ล่าสุด": "No work in the last 6 hours", "งาน": "Task", "ผู้ทำ": "Owner",
+  "ประมาณ (ชม.)": "Estimate (h)", "จริง (ชม.)": "Actual (h)", "ข้อมูลหยุดอัปเดต": "No new data for", 
+  "ทำงานยาวๆ": "Long run", "กดแล้วคำสั่งขึ้นในช่องพิมพ์ของ tab นี้ พร้อมทำงานยาวๆ แบบไม่หยุดถาม พิมพ์งานต่อท้ายแล้วกด Enter": "Puts the command into this tab's input box, as a long run that does not stop to ask. Type the job after it and press Enter",
+  "ไม่พิมพ์อะไร = ทำงานที่ค้างใน checklist": "Nothing typed = the open tasks of the checklist", "ทำคนเดียว มีผู้ตรวจตอนจบ": "One worker, checked at the end", "ทีมโปรแกรมมีหัวหน้าทีม": "A programming team with a lead", "ทีมค้นคว้า ร่างรอคุณอนุมัติ": "A research team; the draft waits for your approval",
+  "สด · อัปเดต": "Live · updated", "ไม่ได้ทำงานอยู่": "Not working", "กำลังทำงาน": "Working", "📚 งานค้นคว้าที่ผ่านมา": "📚 Past research",
+  "📘 ตำราวิธีและงานที่ผ่านมา": "📘 Method book and past jobs", "ทีมที่แสดง": "Team shown", "Launcher ที่รันอยู่ยังเป็นรุ่นเก่า — restart Launcher ก่อน": "The running Launcher is an older version. Restart it first", "ติดต่อ Launcher ไม่ได้ เปิดหน้านี้ผ่าน Launcher": "Cannot reach the Launcher. Open this page through it",
+  "📚 งานค้นคว้า": "📚 Research", "เรื่อง": "topics", "มีผลสรุปแล้ว": "has a conclusion", "ยังไม่มีผลสรุป": "no conclusion yet",
+  "อ่านผลสรุป": "Read the conclusion", "อ่าน": "Read", "บันทึก": "Note", "ไฟล์": "files",
+  "เอกสารทั้งหมด": "All documents:", "ไม่พบเรื่องที่ค้นหา": "No topic matches the search", "โปรแกรมนี้ยังไม่มีงานค้นคว้า": "This program has no research yet", "กำลังอ่านรายการ…": "Reading the list…",
+  "พิสูจน์แล้ว": "Proven", "กำลังทดลอง": "On trial", "เลิกใช้": "Retired", "วิธี": "Method",
+  "ใช้ (ครั้ง)": "Used (times)", "ผ่าน (ครั้ง)": "Passed (times)", "TU เฉลี่ย": "Average TU", "นาทีเฉลี่ย": "Average min",
+  "จบเมื่อ": "Finished", "ผล": "Result", "ถึงเป้า": "Reached", "ไม่ได้วัด": "Not measured",
+  "รวม": "TOTAL", "ยังไม่มีวิธีในตำรา จะเริ่มมีเมื่อจบขั้นงานแรก": "The book is empty. The first method comes with the first finished step", "ยังไม่มีงานที่จบ": "No finished job yet", "ตำราวิธี (ใช้ร่วมกันทุกโปรแกรม)": "Method book (shared by all programs)",
+  "งานที่จบแล้วของโปรแกรมนี้": "Finished jobs of this program", "ทีม Agent สด": "Agent team, live", "ค้นหา task / agent / คำถาม…": "Search task / agent / question…", "ค้นหา": "Search",
+  "สลับสีสว่าง/มืด": "Light / dark", "ค้นหา…": "Search…", "ค้นหาในรายการ": "Search the list", "ค้นหาเรื่อง / ไฟล์…": "Search topic / file…",
+  "ค้นหางานค้นคว้า": "Search research", "ค้นหาวิธี / งาน…": "Search method / job…", "ค้นหาวิธีหรืองาน": "Search method or job", "ทีม Agent — สด": "Agent team, live",
+  "🧭 ทีม Agent — สด": "🧭 Agent team, live", "← กลับ": "← Back",
+  "นาที (ยังไม่จบ)": "min (not finished)", "loop เบื้องหลังหยุด": "Background loop stopped"
+  };
+  document.write('<script src="/en.js"><\/script><script>window.EN = Object.assign(window.EN || {}, window.EN_PAGE)<\/script><script src="/i18n.js"><\/script>');
+})();
+</script>
+<script>
+if (new URLSearchParams(location.search).get("embed") === "1") document.documentElement.classList.add("embed");
+const $ = (s, r = document) => r.querySelector(s);
+// light by default (user 2026-12-12); the toggle is remembered in this browser
+const setTheme = (t) => { document.documentElement.dataset.theme = t; localStorage.setItem("liveTheme", t);
+  $("#theme").textContent = t === "dark" ? "☀️ สว่าง" : "🌙 มืด"; };
+setTheme(localStorage.getItem("liveTheme") || "light");
+$("#theme").onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const ENG = window.LANG === "en", LOC = ENG ? "en-GB" : "th-TH", T = (s) => window.tr ? window.tr(s) : s;
+const own = (s) => `<span data-own>${esc(s)}</span>`;          // a person's or Claude's words: never translated
+const MIN = 60000;
+const hhmm = (t) => t ? new Date(t).toLocaleTimeString(LOC, { hour: "2-digit", minute: "2-digit" }) : "—";
+// research runs over days: its times carry the date (user 2026-12-28); the programming flow stays as it was
+const dt = (t) => t && KIND === "research" ? new Date(t).getDate() + "/" + (new Date(t).getMonth() + 1) + " " + hhmm(t) : hhmm(t);
+const dur = (ms) => { if (ms == null || ms < 0) return "—"; const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
+  if (ENG) return h ? `${h} h ${m} min` : m ? `${m} min ${s % 60} s` : `${s % 60} s`;
+  return h ? `${h} ชม. ${String(m).padStart(2, "0")} น.` : m ? `${m} น. ${String(s % 60).padStart(2, "0")} วิ` : `${s % 60} วิ`; };
+const fmtH = (h) => h == null ? "—" : ENG ? (h >= 1 ? h.toFixed(1) + " h" : Math.round(h * 60) + " min") : h >= 1 ? `${h.toFixed(1)} ชม.` : `${Math.round(h * 60)} นาที`;
+
+// ---- flow layout: the team of /xprojectmanager here, the ones of /xresearch and /xsuperagent below. x, y, w, h per box, one map
+// for the Launcher pane (about 900 px wide, shown at 1:1) and one for the page on its own
+const EMBED = new URLSearchParams(location.search).get("embed") === "1";
+const place = (AG, P) => { for (const k in P) { const [x, y, w = EMBED ? 170 : 190, h = EMBED ? 64 : 62] = P[k]; Object.assign(AG[k], { x, y, w, h }); } return AG; };
+const edges = (list) => list.map(([a, b, fs, ts, k, via]) => ({ a, b, fs, ts, k: k || "", id: a + ">" + b, ...(via ? { via } : {}) }));
+let AG = place({
+  user: { name: "ผู้ใช้", ic: "👤", circ: true },
+  projectmanager: { name: "Project Manager", ic: "🧭", lead: true },
+  architect: { name: "Architect", ic: "🏛️" },
+  programmer: { name: "Programmer", ic: "⌨️" },
+  debugger: { name: "Debugger", ic: "🐞" },
+  reviewer: { name: "Reviewer", ic: "👀" },
+  security: { name: "Security", ic: "🛡️" },
+  tester: { name: "Tester", ic: "🧪" },
+}, EMBED ? { user: [56, 76, 56, 56], projectmanager: [0, 190, 168, 92], architect: [252, 34], programmer: [252, 204], debugger: [252, 366], reviewer: [510, 124], security: [510, 284], tester: [764, 204] }
+  : { user: [60, 150, 64, 64], projectmanager: [0, 290, 250, 92], architect: [420, 90], programmer: [420, 305], debugger: [420, 520], reviewer: [800, 190], security: [800, 420], tester: [1180, 305] });
+let ROLES = ["architect", "programmer", "debugger", "reviewer", "security", "tester"];
+let EDGES = edges([
+  ["user", "projectmanager", "b.3", EMBED ? "t.4" : "t.3"], ["projectmanager", "user", EMBED ? "t.6" : "t.44", "b.7", "q"],
+  ["projectmanager", "architect", "r.25", "l"], ["projectmanager", "programmer", "r", "l"], ["projectmanager", "debugger", "r.75", "l"],
+  ["architect", "programmer", "b", "t"], ["debugger", "programmer", "t", "b"], ["programmer", "reviewer", "r.3", "l"], ["programmer", "security", "r.7", "l"],
+  ["reviewer", "programmer", "t", "t.8", "loop"], ["security", "programmer", "b", "b.8", "loop"], ["reviewer", "tester", "r", "l.3"], ["security", "tester", "r", "l.7"],
+  ["tester", "projectmanager", "b", "b", "loop", EMBED ? [[849, 462], [84, 462]] : [[1275, 640], [125, 640]]],
+]);
+// which edge carries the work while an agent of this role runs
+let FEED = { architect: ["projectmanager>architect"], programmer: ["projectmanager>programmer"], debugger: ["projectmanager>debugger"], reviewer: ["programmer>reviewer"],
+  security: ["programmer>security"], tester: ["reviewer>tester", "security>tester"] };
+let GROUPS = EMBED ? [["Design", 240, 16, 194, 96], ["Build", 240, 186, 194, 258], ["Verify", 498, 106, 450, 258]]
+  : [["Design", 405, 70, 220, 100], ["Build", 405, 285, 220, 315], ["Verify", 785, 170, 600, 330]];
+let WORLD = EMBED ? { w: 948, h: 474 } : { w: 1400, h: 660 }, LOOP = EMBED ? 40 : 90;
+// ---- /xresearch: the session itself leads, checks and writes; ordinary agents search one question each, up to 4 at a time
+const RS = (() => {
+  const AG = place({
+    user: { name: "ผู้ใช้", ic: "👤", circ: true },
+    projectmanager: { name: "Research Lead", ic: "🧭", lead: true },
+    scientist: { name: "🔎 Researchers", ic: "🔎", multi: true },
+    G: { name: "อนุมัติ", gate: true },
+    paper: { name: "Paper", ic: "📄" },
+  }, EMBED ? { user: [67, 40, 56, 56], projectmanager: [0, 140, 190, 92], scientist: [330, 36, 606, 170], G: [430, 272, 60, 60], paper: [620, 270, 230, 64] }
+    : { user: [90, 120, 64, 64], projectmanager: [0, 240, 250, 92], scientist: [480, 130, 800, 220], G: [620, 450, 60, 60], paper: [860, 449, 240, 62] });
+  return { AG, ROLES: ["scientist"],
+    EDGES: edges([["user", "projectmanager", "b.3", EMBED ? "t.41" : "t.44"], ["projectmanager", "user", EMBED ? "t.59" : "t.54", "b.7", "q"],
+      ["projectmanager", "scientist", "r.3", "l.4"], ["scientist", "projectmanager", "l.75", "r.7", "loop"], ["projectmanager", "G", "b", "l"], ["G", "paper", "r", "l"]]),
+    FEED: { scientist: ["projectmanager>scientist"] },
+    GROUPS: EMBED ? [["Search", 318, 18, 630, 200], ["Paper", 416, 252, 448, 98]] : [["Search", 465, 110, 830, 255], ["Paper", 600, 428, 520, 104]],
+    WORLD: EMBED ? { w: 948, h: 362 } : { w: 1300, h: 560 }, LOOP: EMBED ? 40 : 90 };
+})();
+// ---- /xsuperagent: one worker (the session itself) in the middle, four advisers around it, the gate with its method book below
+const SA = (() => {
+  const AG = {
+    user: { name: "ผู้ใช้", ic: "👤", circ: true },
+    goal: { name: "เป้าหมาย", ic: "🎯" },
+    projectmanager: { name: "ผู้ลงมือ (1 ตัว)", ic: "🛠️", lead: true },
+    "super-pm": { name: "PM", ic: "🧭" },
+    "super-business": { name: "ที่ปรึกษาธุรกิจ", ic: "💼" },
+    "super-infra": { name: "Infra", ic: "🛡️" },
+    "super-km": { name: "KM", ic: "📒" },
+    book: { name: "ด่าน + ตำราวิธี", ic: "📘" },
+  };
+  const P = { user: [446, 14, 56, 56], goal: [612, 8, 316, 68], projectmanager: [344, 170, 260, 92], "super-pm": [20, 112, 224, 70], "super-business": [20, 252, 224, 70],
+    "super-infra": [704, 112, 224, 70], "super-km": [704, 252, 224, 70], book: [324, 354, 300, 70] };
+  const fx = EMBED ? 1 : 1.6, fy = EMBED ? 1 : 1.45;                      // same map, more air on the full page
+  for (const k in P) { const [x, y, w, h] = P[k]; Object.assign(AG[k], { x: Math.round((x + w / 2) * fx - w / 2) + (EMBED ? 0 : 90), y: Math.round(y * fy) + (EMBED ? 0 : 20), w, h }); }
+  return { AG, ROLES: ["super-pm", "super-business", "super-infra", "super-km"],
+    EDGES: edges([["user", "projectmanager", "b.3", "t.44"], ["projectmanager", "user", "t.56", "b.7", "q"], ["projectmanager", "goal", "t.85", "l"],
+      ["projectmanager", "super-pm", "l.3", "r"], ["projectmanager", "super-business", "l.7", "r"], ["projectmanager", "super-infra", "r.3", "l"], ["projectmanager", "super-km", "r.7", "l"],
+      ["projectmanager", "book", "b.4", "t.4"], ["book", "projectmanager", "t.6", "b.6"], ["super-km", "book", "b", "r"]]),
+    FEED: { "super-pm": ["projectmanager>super-pm"], "super-business": ["projectmanager>super-business"], "super-infra": ["projectmanager>super-infra"], "super-km": ["projectmanager>super-km", "super-km>book"] },
+    GROUPS: [], WORLD: EMBED ? { w: 948, h: 436 } : { w: 1700, h: 680 }, LOOP: 40 };
+})();
+const PROG = { AG, ROLES, EDGES, FEED, GROUPS, WORLD, LOOP };
+const KINDS = { program: [PROG, "PM", "เขียนโปรแกรม"], research: [RS, "Lead", "ค้นคว้า"], super: [SA, "ผู้ลงมือ", "Super Agent"] };
+let KIND = "program", LEAD = "PM";
+const kindOf = (p) => KINDS[p.kind] ? p.kind : "program";          // old data.js has no kind
+function useLayout(kind) {
+  KIND = kind; LEAD = KINDS[kind][1];
+  ({ AG, ROLES, EDGES, FEED, GROUPS, WORLD, LOOP } = KINDS[kind][0]);
+}
+// name and icon of any agent, also one the current layout has no box for
+const agName = (k) => AG[k]?.name || PROG.AG[k]?.name || RS.AG[k]?.name || SA.AG[k]?.name || k;
+const agIcon = (k) => AG[k]?.ic || PROG.AG[k]?.ic || RS.AG[k]?.ic || SA.AG[k]?.ic || "•";
+const who = (r) => r.name || (SA.AG[r.agent] ? agName(r.agent) : r.agent);
+function pt(a, s) { const { x, y, w, h } = AG[a], f = parseFloat(s.slice(1)) || .5; s = s[0];
+  return s === "r" ? [x + w, y + h * f] : s === "l" ? [x, y + h * f] : s === "t" ? [x + w * f, y] : [x + w * f, y + h]; }
+function pathD(e) { const [x1, y1] = pt(e.a, e.fs), [x2, y2] = pt(e.b, e.ts);
+  if (e.via) {  // rounded polyline (return lane)
+    const P = [[x1, y1], ...e.via, [x2, y2]], r = 16; let d = `M${x1},${y1}`;
+    for (let i = 1; i < P.length - 1; i++) { const [px, py] = P[i - 1], [cx, cy] = P[i], [nx, ny] = P[i + 1];
+      const u = (ax, ay, bx, by) => { const L = Math.hypot(bx - ax, by - ay) || 1; return [(bx - ax) / L, (by - ay) / L]; };
+      const [ux, uy] = u(cx, cy, px, py), [vx, vy] = u(cx, cy, nx, ny);
+      d += ` L${cx + ux * r},${cy + uy * r} Q${cx},${cy} ${cx + vx * r},${cy + vy * r}`; }
+    return d + ` L${x2},${y2}`; }
+  const off = (s, d) => s[0] === "r" ? [d, 0] : s[0] === "l" ? [-d, 0] : s[0] === "t" ? [0, -d] : [0, d];
+  const vert = "tb".includes(e.fs[0]) && "tb".includes(e.ts[0]);
+  const d = e.fs[0] === e.ts[0] ? LOOP : Math.max(EMBED ? 20 : 50, Math.abs(vert ? y2 - y1 : x2 - x1) / 2); const [ax, ay] = off(e.fs, d), [bx, by] = off(e.ts, d);
+  return `M${x1},${y1} C${x1 + ax},${y1 + ay} ${x2 + bx},${y2 + by} ${x2},${y2}`; }
+
+// ---- state
+const SEEN = new Set(); let firstPaint = true;
+const fresh = (k) => { if (SEEN.has(k)) return ""; SEEN.add(k); return firstPaint ? "" : " new"; };
+let DATA = null, PREV = {}, cur = decodeURIComponent(location.hash.slice(1)) || "", built = "", view = { z: 1, tx: 0, ty: 0 };
+const sortState = { k: null, dir: -1 };
+
+function projState(p) {
+  if (p.pm.state === "ask" || (p.waiting || []).length && !p.runs.some((r) => r.state === "run")) return "ask";
+  if (p.runs.some((r) => r.state === "run")) return "run";
+  if (p.errors.length) return "bad";
+  return "";
+}
+
+function renderTabs() {
+  const nav = $("#tabs");
+  nav.innerHTML = DATA.projects.filter((p) => p.team !== false || p.id === cur).map((p) => {
+    const st = projState(p), run = p.runs.filter((r) => r.state === "run").length;
+    return `<button role="tab" data-id="${p.id}" class="${p.id === cur ? "on" : ""}" aria-selected="${p.id === cur}">
+      <span class="sd ${st}"></span>${own(p.name)}
+      ${run ? `<span class="bd a">⚙ ${run}</span>` : ""}${p.pm.state === "ask" ? `<span class="bd w">รอตอบ</span>` : ""}${(p.waiting || []).length ? `<span class="bd w">🙋 ${p.waiting.length}</span>` : ""}
+      ${p.errors.length ? `<span class="bd b">⚠ ${p.errors.length}</span>` : ""}<span class="bd">${p.progress.pct}%</span></button>`;
+  }).join("");
+  nav.querySelectorAll("button").forEach((b) => b.onclick = () => { cur = b.dataset.id; location.hash = cur; built = ""; firstPaint = true; render(); });
+}
+
+function buildShell(p) {
+  $("#main").innerHTML = `
+  <section class="kpis" id="kpis"></section>
+  <div id="askbox"></div>
+  <div class="grid">
+    <div class="card flowcard"><h3>Flow สด <span id="team"></span><span class="pstat" id="pstat"></span><span class="c" data-own>${esc(p.dir)}</span><span class="stlg" title="สีพื้นของกล่อง = สถานะของ agent"><span><i class="act"></i>กำลังทำ</span><span><i class="ok"></i>เสร็จแล้ว</span><span><i class="todo"></i>ยังไม่ได้ทำ</span><span><i class="bad"></i>มีปัญหา</span><span><i class="wait"></i>รอคุณ</span></span></h3>
+      <div class="cv" id="cv"><div class="cvtools"><button id="zIn" aria-label="ขยาย">+</button><button id="zOut" aria-label="ย่อ">−</button><button id="zFit" aria-label="พอดีจอ">⤢</button></div>
+        <div id="world"><svg class="ed" id="edges"></svg></div></div>
+      <div id="comic" aria-label="Agent conversation, 4 newest messages"></div></div>
+    <div class="side">
+      <div class="card"><h3>⚙ กำลังทำงาน <span class="c" id="runC"></span></h3><div class="list" id="running"></div></div>
+      <div class="card"><h3>❓ คำถาม <span class="c" id="qC"></span></h3><div class="list" id="questions"></div></div>
+      <div class="card" id="waitCard"><h3>🙋 รอคุณ <span class="c" id="wC"></span></h3><div class="list" id="waiting"></div></div>
+      <div class="card"><h3>⚠ Error / ติดขัด <span class="c" id="eC"></span></h3><div class="list" id="errors"></div></div>
+    </div>
+  </div>
+  <div class="row2">
+    <div class="card"><h3>⏱ Timeline 6 ชม.ล่าสุด <span class="c">แต่ละแถบ = agent 1 รอบ</span></h3><div class="tl" id="tl"></div></div>
+    <div class="card"><h3>📰 ความเคลื่อนไหว</h3><div class="list" id="events" style="max-height:300px"></div></div>
+  </div>
+  <div class="card" style="margin-top:12px"><h3>📋 Task ทั้งหมด <span class="c" id="tC"></span></h3><div class="tbl"><table id="tt"></table></div></div>`;
+  const world = $("#world");
+  for (const [n, x, y, w, h] of GROUPS) { const g = document.createElement("div"); g.className = "grp"; Object.assign(g.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" }); g.innerHTML = `<b>${n}</b>`; world.appendChild(g); }
+  const svg = $("#edges");
+  for (const e of EDGES) {
+    const p2 = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    p2.setAttribute("d", pathD(e)); p2.setAttribute("class", "edge " + e.k); p2.id = "e-" + e.id.replace(">", "_"); svg.appendChild(p2);
+    const L = p2.getTotalLength(), m = p2.getPointAtLength(L / 2);
+    const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    t.setAttribute("x", m.x); t.setAttribute("y", m.y - 4); t.setAttribute("text-anchor", "middle"); t.setAttribute("class", "elabel"); t.id = "l-" + e.id.replace(">", "_"); svg.appendChild(t);
+  }
+  for (const k in AG) {
+    const a = AG[k], b = document.createElement("div");
+    b.className = "cn" + (a.multi ? " multi" : "") + (a.lead ? " lead" : "") + (a.circ ? " circ" : "") + (a.gate ? " gate" : "");
+    Object.assign(b.style, { left: a.x + "px", top: a.y + "px", width: a.w + "px", height: a.h + "px" }); b.id = "n-" + k; b.dataset.ownt = "";
+    if (a.gate || a.circ) b.textContent = a.gate ? a.name : a.ic;
+    else b.innerHTML = `<span class="ic">${a.ic}</span><span class="tx"><div class="t1">${a.name}</div><div class="t2"></div><div class="t3"></div></span>`;
+    world.appendChild(b);
+  }
+  COMIC.reset();
+  panzoom();
+  built = p.id + KIND;
+}
+
+function panzoom() {
+  const cv = $("#cv"), world = $("#world"), W = WORLD.w, H = WORLD.h;
+  for (const el of [world, $("#edges")]) Object.assign(el.style, { width: W + "px", height: H + "px" });
+  const apply = () => world.style.transform = `translate(${view.tx}px,${view.ty}px) scale(${view.z})`;
+  if (EMBED) {  // fixed view: fill the pane width, panel height follows the fitted graph, refit on resize
+    const PAD = 12; let last = "";
+    const fit = () => { const cw = cv.clientWidth; const room = innerHeight - cv.getBoundingClientRect().top - scrollY - 240 - 60, sig = cw + "/" + Math.round(room); if (!cw || sig === last) return; last = sig;   // room: the comic below stays on screen
+      view.z = Math.min((cw - 2 * PAD) / W, 1.4, Math.max(.7, room / H)); cv.style.height = Math.ceil(H * view.z + 2 * PAD + 6) + "px";
+      view.tx = (cw - W * view.z) / 2; view.ty = PAD + 6; apply(); };
+    new ResizeObserver(fit).observe(cv); new ResizeObserver(fit).observe($("#kpis")); onresize = fit; fit(); return; }
+  const fit = () => { view.z = Math.min(cv.clientWidth / W, cv.clientHeight / H); view.tx = (cv.clientWidth - W * view.z) / 2; view.ty = (cv.clientHeight - H * view.z) / 2; apply(); };
+  $("#zIn").onclick = () => { view.z *= 1.15; apply(); }; $("#zOut").onclick = () => { view.z /= 1.15; apply(); }; $("#zFit").onclick = fit;
+  let d = null;
+  cv.addEventListener("pointerdown", (e) => { if (e.target.closest(".cvtools")) return; d = [e.clientX - view.tx, e.clientY - view.ty]; cv.classList.add("drag"); cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener("pointermove", (e) => { if (!d) return; view.tx = e.clientX - d[0]; view.ty = e.clientY - d[1]; apply(); });
+  cv.addEventListener("pointerup", () => { d = null; cv.classList.remove("drag"); });
+  cv.addEventListener("wheel", (e) => { e.preventDefault(); const f = e.deltaY < 0 ? 1.1 : 1 / 1.1, r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+    view.tx = mx - (mx - view.tx) * f; view.ty = my - (my - view.ty) * f; view.z *= f; apply(); }, { passive: false });
+  fit(); addEventListener("resize", fit);
+}
+
+function median(a) { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); return s[Math.floor((s.length - 1) / 2)]; }
+
+function renderFlow(p, now) {
+  const running = p.runs.filter((r) => r.state === "run");
+  // boxes show the team of the current job only; a role it does not use stays grey (user 2026-12-24)
+  const job = p.runs.filter((r) => r.state === "run" || r.start >= (p.job || 0)), off = p.active === false;
+  $(".flowcard").classList.toggle("off", off); $("#kpis").classList.toggle("fin", off && !!p.finished);
+  $("#pstat").textContent = !off ? "" : p.finished ? "✅ เสร็จแล้ว" : p.pm.last ? "⏸ ไม่ได้ใช้งานตั้งแต่ " + dt(p.pm.last) : "⏸ ไม่ได้ใช้งาน";
+  const hot = new Set(), hotQ = p.pm.state === "ask";
+  for (const r of running) (FEED[r.agent] || []).forEach((id) => hot.add(id));
+  const prevRun = PREV[p.id] || new Set();
+  for (const k of ROLES) {
+    const el = $("#n-" + k); if (!el) continue;
+    const mine = job.filter((r) => r.agent === k), act = mine.filter((r) => r.state === "run"), stall = mine.filter((r) => r.state === "stall");
+    const doneRecent = mine.filter((r) => r.state === "done" && now - r.end < 10 * MIN);
+    const doneAny = mine.filter((r) => r.state === "done").sort((a, b) => b.end - a.end);
+    const st = act.length ? "act" : stall.length ? "bad" : doneAny.length ? "ok" : "idle";
+    el.className = "cn " + (AG[k].multi ? "multi " : "") + st;
+    const p50 = median(p.runs.filter((r) => r.agent === k).filter((r) => r.state === "done").map((r) => r.end - r.start));
+    const t2 = act.length ? `${act.map((r) => r.task || "—").join(", ")} · ${own(act[0].desc)}` : stall.length ? `เงียบ ${stall[0].task}` : doneRecent.length ? `เพิ่งเสร็จ ${doneRecent[0].task}` : doneAny.length ? `เสร็จ ${doneAny[0].task || ""} · ${hhmm(doneAny[0].end)}` : "ไม่ได้ใช้ในงานนี้";
+    const t3 = act.length ? `<span data-since="${Math.min(...act.map((r) => r.start))}"></span>${p50 && KIND !== "research" ? " · ปกติ " + dur(p50) : ""}` : p50 ? `p50 ${dur(p50)} · n=${p.runs.filter((r) => r.agent === k && r.state === "done").length}` : "ยังไม่มีข้อมูล";
+    $(".t2", el).innerHTML = KIND === "research" ? researchLine(k, act, stall, doneAny) : KIND === "super" ? adviserLine(act, stall, doneAny) : t2; $(".t3", el).innerHTML = KIND === "research" && !act.length && !stall.length && doneAny.length ? "ล่าสุด " + dt(doneAny[0].end) : t3; if (KIND === "research") $(".t3", el).title = p50 ? "p50 " + dur(p50) : "";
+    if (k === "scientist") scientistBox(el, p.scientists || [], p.question || "", Math.max(0, ...p.runs.filter((r) => r.agent === k).map((r) => r.end || 0)));
+    el.querySelector(".n")?.remove();
+    if (act.length > 1) el.insertAdjacentHTML("beforeend", `<span class="n">${act.length}</span>`);
+    const isNew = act.some((r) => !prevRun.has(r.agent + r.start));
+    if (isNew) { el.classList.remove("hit"); void el.offsetWidth; el.classList.add("hit");
+      el.addEventListener("animationend", (ev) => { if (ev.animationName === "hit") el.classList.remove("hit"); }, { once: true }); }
+  }
+  PREV[p.id] = new Set(running.map((r) => r.agent + r.start));
+  const pmEl = $("#n-projectmanager");
+  const parked = (p.waiting || []).length, openN = p.progress.todo + p.progress.prog;
+  const restTx = running.length ? "รอ agent ทำงาน" : parked && !openN ? `งานหมดแล้ว · พัก ${parked} task รอคุณ` : p.pm.state === "idle" ? "ว่าง" : "session ปิด / หยุด";
+  const pmLab = { ask: ["wait", "รอคุณตอบคำถาม"], work: ["act", "กำลังสั่งงาน/ตรวจผล"], idle: [parked && !openN ? "wait" : "", restTx], off: [parked && !openN ? "wait" : "", restTx] }[p.pm.state];
+  // PM running a tool itself (long Bash: tests/build) - name it on the node (user, 2026-12-22)
+  const doing = p.pm.state === "work" && p.pm.doing;
+  pmEl.className = "cn lead " + pmLab[0];
+  $(".t2", pmEl).innerHTML = doing ? "ทำเอง: " + own(p.pm.doing.what || p.pm.doing.tool) : pmLab[1];
+  if (doing) pmEl.title = p.pm.doing.tool + " · " + p.pm.doing.what;
+  $(".t3", pmEl).innerHTML = doing ? `${esc(p.pm.doing.tool)} · <span data-since="${p.pm.doing.since}"></span>` : p.pm.state === "ask" ? `รอมา <span data-since="${p.pm.since}"></span>` : `ล่าสุด ${dt(p.pm.last)}${p.headless ? " · loop เบื้องหลัง " + (p.headless.live ? "ทำงาน" : "หยุด") : ""}`;
+  $("#n-user").className = "cn circ" + (hotQ ? " wait" : off ? "" : " on");
+  if (p.pm.state === "work" && !running.length) hot.add("user>projectmanager");      // just the two of them talking
+  if (KIND === "research") researchExtras(p, job, hot, hotQ);
+  else if (KIND === "super") superExtras(p, hot, off);
+  // edges + moving packets
+  const svg = $("#edges"); svg.querySelectorAll(".pk").forEach((c) => c.remove());
+  const cnt = {}; for (const r of job) (FEED[r.agent] || []).forEach((id) => cnt[id] = (cnt[id] || 0) + 1);
+  for (const e of EDGES) {
+    const sid = e.id.replace(">", "_"), path = $("#e-" + sid), lab = $("#l-" + sid);
+    const on = hot.has(e.id), q = e.id === "projectmanager>user" && hotQ;
+    path.setAttribute("class", "edge " + e.k + (on ? " act" : "") + (q ? " qact" : ""));
+    lab.textContent = e.id === "projectmanager>user" ? (p.questions.length ? "คำถาม " + p.questions.length : "") : cnt[e.id] ? cnt[e.id] : "";
+    if (on || q) for (let i = 0; i < 2; i++) {
+      const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      c.setAttribute("r", 4.5); c.setAttribute("class", "pk" + (q ? " w" : ""));
+      c.style.offsetPath = `path("${path.getAttribute("d")}")`; c.style.animationDelay = -1.2 * i + "s";
+      svg.appendChild(c);
+    }
+  }
+}
+
+// text of a research box: which job and what state, short enough not to be cut
+function researchLine(k, act, stall, done) {
+  const rs = act.length ? act : stall.length ? stall : done;
+  if (!rs.length) return "ไม่ได้ใช้ในงานนี้";
+  return esc(act.length ? rs[0].task || "กำลังทำ" : stall.length ? "เงียบ " + (rs[0].task || "") : "เสร็จ " + (rs[0].task || ""));
+}
+// who was chosen: one chip per scientist (run twice = once, latest state and question), from the collector.
+// q = the current research question ("" = none known, e.g. global flavour or an old data.js)
+function scientistBox(el, list, q, last) {
+  const old = (x) => !!(q && x.task && x.task !== q && x.state !== "run");
+  const cur = list.filter((x) => !old(x)), waiting = !!q && !cur.some((x) => x.task === q || !x.task);
+  const n = (st) => cur.filter((x) => x.state === st).length, MARK = { run: "⚙", done: "✓", bad: "⚠" };
+  const num = (x) => x.task.startsWith("RQ-") ? ` ·${x.task.slice(3)}` : "";
+  // green = the current question's scientists are done, not those of an earlier one
+  if (q && !el.classList.contains("act")) {
+    const st = n("bad") ? "bad" : waiting ? "idle" : "ok";
+    el.classList.remove("ok", "bad", "idle"); el.classList.add(st);
+  }
+  el.querySelector(".n")?.remove();
+  $(".t1", el).textContent = "🔎 Researchers" + (list.length ? " · " + list.length : "");
+  const sum = [n("run") && "กำลังทำ " + n("run"), n("done") && "เสร็จ " + n("done"), n("bad") && "มีปัญหา " + n("bad"),
+    waiting && q + " ยังไม่เรียก", list.length > cur.length && "ข้อก่อน " + (list.length - cur.length), last && !n("run") && "ล่าสุด " + dt(last)].filter(Boolean).join(" · ");
+  if (!list.length) { if (q) $(".t3", el).textContent = sum; return; }
+  $(".t2", el).innerHTML = list.map((x) => `<span data-own class="sc ${x.state}${old(x) ? " old" : ""}" title="${esc(x.name)} ${esc(x.task)}">${MARK[x.state]} ${esc(x.name + num(x))}</span>`).join("");
+  $(".t3", el).textContent = sum;
+}
+
+// ---- /xsuperagent
+const kTU = (n) => n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1000 ? Math.round(n / 1000) + "k" : String(Math.round(n || 0));
+const adviserLine = (act, stall, done) => act.length ? "กำลังตอบ " + own(act[0].desc) : stall.length ? "เงียบอยู่" : done.length ? "ตอบแล้ว " + done.length + " ครั้ง" : "ยังไม่ถูกถาม";
+// the goal and the gate have no agent: their text comes from docs/super/job.json of the program
+function superExtras(p, hot, off) {
+  const j = p.super, fill = (id, st, t2, t3, tip) => { const el = $("#n-" + id); el.className = "cn " + st; $(".t2", el).textContent = t2; $(".t3", el).textContent = t3; el.title = tip || ""; };
+  if (!j) { fill("goal", "idle", "ยังไม่ได้ตั้งเป้า", "คุยหรืองานเล็ก ไม่ต้องตั้ง"); fill("book", "idle", "ยังไม่มีขั้นงาน", ""); return; }
+  const closed = j.status === "closed", s = j.step, late = j.tu >= j.stop_tu || j.min >= j.stop_min;
+  fill("goal", closed ? (j.reached ? "ok" : "bad") : late ? "wait" : off ? "" : "act", `${j.value || "ยังไม่ได้วัด"} / เป้า ${j.target}${closed ? (j.reached ? " ✓ ถึงเป้า" : " ไม่ถึงเป้า") : ""}`,
+    `${j.min}/${Math.round(j.stop_min)} ${ENG ? "min" : "นาที"} · ${kTU(j.tu)}/${kTU(j.stop_tu)} TU`, `${j.goal}\n${T("ตัววัด")}: ${j.measure}`);
+  const ST = { ask: ["act", "รอผู้คุมตอบ"], go: ["ok", "ผ่าน กำลังทำ"], stop: ["wait", "รอคุณตัดสิน"], change: ["bad", "ให้แก้ก่อน"], done: ["ok", "เสร็จ"], dropped: ["", "ยกเลิก"] }[s.status] || ["idle", "ยังไม่มีขั้นงาน"];
+  fill("book", closed ? "ok" : ST[0], closed ? ENG ? `Finished in ${j.steps} steps` : `จบงาน ${j.steps} ขั้น` : `${s.review ? "ตรวจงาน" : s.n ? "ขั้น " + s.n : ""} ${ST[1]}`.trim(), `ตำรา ${j.by.book} · งานเล็ก ${j.by.small}${j.by.order ? " · รวดเดียว " + j.by.order : ""} · ถาม ${j.by.advisers}${j.fails ? " · พลาด " + j.fails : ""}`, [s.do, s.why].filter(Boolean).join("\n"));
+  if (!closed && s.status === "ask") hot.add("projectmanager>book");
+  if (!closed && s.status === "go" && p.pm.state === "work") hot.add("book>projectmanager");
+}
+
+// boxes without an agent of their own: your approval, and the document in docs/research of the program
+function researchExtras(p, job, hot, hotQ) {
+  const el = $("#n-paper"), d = p.paper;
+  el.className = "cn " + (d ? "ok" : "idle"); el.title = d ? d.name : "";
+  $(".t2", el).textContent = d ? "บันทึกแล้ว" : "ยังไม่บันทึก"; $(".t3", el).textContent = d ? dt(d.at) : "หลังคุณอนุมัติ";
+  $("#n-G").className = "cn gate" + (hotQ ? " wait" : "");
+}
+
+// "agent went silent" and "loop stopped" are the collector's words, the rest is a note of the program
+const errTx = (e) => e.kind === "stall" || e.kind === "run" ? esc(e.text) : own(e.text);
+function renderKpis(p, now) {
+  const g = p.progress, eta = p.eta, run = p.runs.filter((r) => r.state === "run");
+  const w = (n) => g.total ? (100 * n / g.total).toFixed(1) + "%" : "0";
+  const pmTx = { ask: ["รอคุณตอบ", "warn"], work: ["กำลังทำงาน", "acc"], idle: ["รอ agent", ""], off: ["หยุด", ""] }[p.pm.state];
+  $("#kpis").innerHTML = `
+    <div class="kpi"><div class="l">ความคืบหน้า · ${esc(p.workbook)}</div><div class="v">${g.pct}% <span class="muted">${g.done}/${g.total} task</span></div>
+      <div class="bar"><span class="d" style="width:${w(g.done)}"></span><span class="p" style="width:${w(g.prog)}"></span><span class="k" style="width:${w(g.block)}"></span></div>
+      <div class="s">เสร็จ ${g.done} · กำลังทำ ${g.prog} · ติด ${g.block} · รอ ${g.todo}</div></div>
+    <div class="kpi"><div class="l">${LEAD}</div><div class="v ${pmTx[1]}">${p.pm.state === "work" && p.pm.doing ? "ทำเอง · " + esc(p.pm.doing.tool) : pmTx[0]}</div><div class="s">ล่าสุด ${dt(p.pm.last)}</div></div>
+    <div class="kpi"><div class="l">Agent ทำงานอยู่</div><div class="v acc">${run.length}</div><div class="s">${[...new Set(run.map(who))].map(esc).join(", ") || "—"}</div></div>
+    <div class="kpi"><div class="l">งานที่เหลือ (ประมาณ)</div><div class="v">${eta.remain_h ? fmtH(eta.remain_h) : "—"}</div><div class="s">ประมาณการ × ${eta.ratio} (จริง/ประมาณ)</div></div>
+    <div class="kpi"><div class="l">คาดว่าเสร็จ</div><div class="v ok">${eta.finish ? (new Date(eta.finish).toDateString() === new Date(now).toDateString() ? hhmm(eta.finish) : new Date(eta.finish).toLocaleString(LOC, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })) : g.total && g.done === g.total ? "เสร็จแล้ว" : "—"}</div><div class="s">ทำขนาน ~${eta.par} agent</div></div>
+    <div class="kpi" data-list="q" role="button" tabindex="0"><div class="l">คำถาม</div><div class="v ${p.questions.length || p.pm.state === "ask" ? "warn" : ""}">${p.questions.length + (p.pm.state === "ask" ? p.pm.questions.length : 0)}</div><div class="s">${p.pm.state === "ask" ? LEAD + " รอคุณตอบ " + p.pm.questions.length : "ตัดสินแทนไว้ " + p.questions.length}</div></div>
+    <div class="kpi" data-list="w" role="button" tabindex="0"><div class="l">รอคุณ</div><div class="v ${(p.waiting || []).length ? "warn" : ""}">${(p.waiting || []).length}</div><div class="s">${(p.waiting || [])[0] ? own(p.waiting[0].task + " " + p.waiting[0].title) : "ไม่มี"}</div></div>
+    <div class="kpi" data-list="e" role="button" tabindex="0"><div class="l">Error</div><div class="v ${p.errors.length ? "bad" : ""}">${p.errors.length}</div><div class="s">${p.errors[0] ? errTx(p.errors[0]) : "ไม่มี"}</div></div>`;
+  for (const k of $("#kpis").querySelectorAll(".kpi"))       // full text on hover (the sub-line is hidden in embed)
+    k.title = [...k.querySelectorAll(".l,.v,.s")].map((e) => (e.querySelector("[data-own]") ? e.textContent : T(e.textContent)).trim()).filter(Boolean).join(" · ") + (k.dataset.list ? " — " + T("คลิกเพื่อดูรายการ") : ""), k.dataset.ownt = "";
+  LIST.render(p);
+  $("#askbox").innerHTML = p.pm.state === "ask" ? `<div class="askbox"><b>⏳ ${LEAD} รอคุณตอบใน session มา <span data-since="${p.pm.since}"></span></b>
+    <ol>${p.pm.questions.map((q) => `<li>${own(q.q)}<div class="op">ตัวเลือก: ${q.opts.map(own).join(" · ")}</div></li>`).join("")}</ol></div>` : "";
+}
+
+const match = (s) => { const q = $("#q").value.trim().toLowerCase(); return !q || String(s).toLowerCase().includes(q); };
+
+function renderSide(p, now) {
+  const run = p.runs.filter((r) => r.state === "run" && match(r.agent + who(r) + r.task + r.desc));
+  const pmDo = p.pm.state === "work" && p.pm.doing;
+  $("#runC").textContent = run.length + " ตัว" + (pmDo ? " + " + LEAD : "");
+  $("#running").innerHTML = (pmDo ? `<div class="it"><span class="ic">🧭</span><div class="m"><div class="t">${LEAD} ทำเอง · ${esc(p.pm.doing.tool)}</div><div class="d" data-own title="${esc(p.pm.doing.what)}">${esc(p.pm.doing.what)}</div></div><span class="tm" data-since="${p.pm.doing.since}"></span></div>` : "") + (run.length ? run.map((r) => `<div class="it${fresh("r" + r.agent + r.start)}"><span class="ic">${agIcon(r.agent)}</span><div class="m"><div class="t">${esc(who(r))} · ${esc(r.task || "—")}</div><div class="d" data-own title="${esc(r.desc)}">${esc(r.desc)}</div></div><span class="tm" data-since="${r.start}"></span></div>`).join("")
+    : pmDo ? "" : `<div class="muted">ไม่มี agent ทำงานตอนนี้</div>`);
+  const qs = p.questions.filter((q) => match(q.id + q.q + q.assumed));
+  $("#qC").textContent = (p.pm.state === "ask" ? "รอตอบ " + p.pm.questions.length + " · " : "") + "ตัดสินแทนไว้ " + p.questions.length;
+  $("#questions").innerHTML = (p.pm.state === "ask" ? p.pm.questions.map((q) => `<div class="it w"><span class="ic">⏳</span><div class="m"><div class="t">รอคุณตอบ</div><div data-own>${esc(q.q)}</div></div></div>`).join("") : "")
+    + (qs.length ? qs.map((q) => `<div class="it"><span class="ic">❓</span><div class="m"><div class="t" data-own>${esc(q.id)} ${esc(q.q)}</div><div class="d" data-ownt title="${esc(q.assumed)}">สมมติไว้: ${q.assumed ? own(q.assumed) : "—"}</div></div></div>`).join("") : p.pm.state === "ask" ? "" : `<div class="muted">ไม่มีคำถามค้าง</div>`);
+  const wt = (p.waiting || []).filter((w) => match(w.task + w.title + w.text + w.question));
+  $("#waitCard").style.display = (p.waiting || []).length ? "" : "none";
+  $("#wC").textContent = wt.length + " task · " + LEAD + " พักไว้ให้คุณตัดสิน/ทำ";
+  $("#waiting").innerHTML = wt.map((w) => `<div class="it w"><span class="ic">🙋</span><div class="m"><div class="t" data-own>${esc(w.task)} ${esc(w.title)}</div><div data-own>${esc(w.text)}</div>${w.question ? `<div class="d" data-own title="${esc(w.question)}">❓ ${esc(w.question)}</div>` : ""}</div></div>`).join("");
+  const er = p.errors.filter((e) => match(e.task + e.text));
+  $("#eC").textContent = er.length + " รายการ";
+  const eic = { block: "⛔", gate: "🔁", stall: "🧊", run: "💥" };
+  $("#errors").innerHTML = er.length ? er.map((e) => `<div class="it b"><span class="ic">${eic[e.kind] || "⚠"}</span><div class="m"><div class="t">${esc(e.task || e.kind)}</div><div>${errTx(e)}</div></div></div>`).join("") : `<div class="muted">ไม่มี</div>`;
+  $("#events").innerHTML = p.events.filter((e) => match(e.agent + (e.name || "") + e.task + e.desc)).slice(0, 30).map((e) => `<div class="it${fresh("e" + e.what + e.agent + e.t)}"><span class="tm">${dt(e.t)}</span><span class="ic">${agIcon(e.agent)}</span><div class="m"><div class="t">${esc(who(e))} ${e.what === "done" ? "เสร็จ" : "เริ่ม"} ${esc(e.task)}</div><div class="d" data-own>${esc(e.desc)}</div></div></div>`).join("") || `<div class="muted">—</div>`;
+}
+
+// counters คำถาม / รอคุณ / Error -> their full list over the page (user 2026-12-28)
+const LIST = (() => {
+  let kind = "", shown = "";
+  const ERR = { gate: "ผลตรวจไม่ผ่าน", stall: "Agent เงียบไป", run: "งานเบื้องหลังหยุด", block: "ติด" };
+  // an answer is typed on the card; all of them go to the program's own Claude tab as one message (Launcher only)
+  const DRAFT = {}, about = {}, CAN = EMBED && window.parent !== window;       // DRAFT: project|kind|id -> text
+  const dk = (id) => [cur, kind, id].join("|");
+  const box = (id, what, quick) => { if (!CAN) return ""; about[dk(id)] = what;
+    return `<div class="an" data-id="${esc(id)}"><textarea rows="1" placeholder="พิมพ์คำตอบ…" aria-label="คำตอบของ ${esc(id)}"></textarea>${[].concat(quick || []).map((s) => `<button type="button" data-say="${esc(s)}">${esc(s === AGAIN ? "ขอตัวเลือก" : s)}</button>`).join("")}</div>`; };
+  // the choices parked with the question; picking writes them into the answer box, where you can add to them
+  const SEP = " + ", parts = (s) => (s || "").split(SEP).map((x) => x.trim()).filter(Boolean);
+  const picks = (id, o, multi) => !CAN || !(o || []).length ? "" : `<div class="pk" data-id="${esc(id)}" data-multi="${multi ? 1 : 0}"><div class="n">${multi ? "☑ เลือกได้หลายข้อ" : "เลือกข้อเดียว"}</div>`
+    + o.map((x) => `<button type="button" role="${multi ? "checkbox" : "radio"}" aria-checked="false" data-o="${esc(x)}"><b></b>${own(x)}</button>`).join("") + `</div>`;
+  const AGAIN = T("ขอดูตัวเลือกก่อน ถามข้อนี้ใหม่ด้วย AskUserQuestion พร้อมตัวเลือก");
+  const card = (cls, head, body, rest) => `<div class="li ${cls}"><div class="h">${head}</div><div>${body}</div>${rest || ""}</div>`;
+  const VIEW = {
+    q: (p) => ({ title: "❓ คำถาม", note: "ข้อที่ไม่มีป้าย ⏳ คือ " + LEAD + " ตัดสินแทนไปแล้วเพื่อให้งานเดินต่อ ถ้าไม่เห็นด้วยให้พิมพ์คำตอบของคุณในข้อนั้น",
+      items: [...(p.pm.state === "ask" ? p.pm.questions.map((q) => card("w", "⏳ รอคุณตอบตอนนี้", own(q.q), `<div class="n">ตัวเลือก: ${q.opts.map(own).join(" · ")}</div>`)) : []),
+        ...[...p.questions].reverse().map((q) => card("", esc(q.id), own(q.q), `<div class="n">ตัดสินแทนไว้: ${q.assumed ? own(q.assumed) : "—"}</div>` + picks(q.id, q.opts, q.multi) + box(q.id, T("คำถาม " + q.id), [q.assumed && T("เห็นด้วยตามนี้"), !(q.opts || []).length && AGAIN].filter(Boolean))))] }),
+    w: (p) => ({ title: "🙋 รอคุณ", note: "งานที่ " + LEAD + " พักไว้ให้คุณตัดสินหรือทำเอง",
+      items: (p.waiting || []).map((w) => { const h = String(w.text || "").split(" | "), last = h.pop();   // note = history, newest last
+        return card("w", esc(w.task), own(w.title), (last && last !== w.title ? `<div class="n">${w.text.length === 160 ? "หมายเหตุ (ข้อความเดิมถูกตัด ไม่ครบ)" : "ล่าสุด"}: ${own(last)}</div>` : "") + (w.question ? `<div class="n" data-own>❓ ${esc(w.question)}</div>` : "")
+          + (h.length ? `<details><summary>ประวัติ ${h.length} รายการ</summary>${h.map((x) => `<div data-own>${esc(x)}</div>`).join("")}</details>` : "") + picks(w.task, w.opts, w.multi) + box(w.task, T("งาน " + w.task + " ที่รอฉัน"), (w.opts || []).length ? "" : AGAIN)); }) }),
+    e: (p) => ({ title: "⚠ Error", note: "", items: p.errors.map((e, i) => card("b", esc([ERR[e.kind] || e.kind, e.task].filter(Boolean).join(" · ")) + (e.at ? " · " + new Date(e.at).toLocaleString(LOC, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : ""), errTx(e), box((e.task || e.kind) + "#" + i, "Error " + (e.task || "") + " \"" + e.text.slice(0, 120) + "\"", ""))) }),
+  };
+  function filter() {
+    const q = $("#lstQ").value.trim().toLowerCase();
+    for (const el of $("#lstB").children) el.hidden = !!q && !el.textContent.toLowerCase().includes(q);
+  }
+  function render(p) {
+    if (!p || !kind || !$("#lst").open) return;
+    const v = VIEW[kind](p), html = v.items.join("") || `<div class="muted">ไม่มีรายการ</div>`;
+    $("#lstT").textContent = `${v.title} ${v.items.length} รายการ · ${p.name}`; $("#lstN").textContent = v.note;
+    const typing = document.activeElement && document.activeElement.closest("#lstB .an");
+    if (html !== shown && !(shown && typing)) {                // same list, or you are typing: nothing moves
+      shown = html; $("#lstB").innerHTML = html;
+      for (const a of $("#lstB").querySelectorAll(".an")) a.firstChild.value = DRAFT[dk(a.dataset.id)] || "";
+    }
+    filter(); foot();
+  }
+  const mine = () => Object.keys(DRAFT).filter((k) => k.startsWith(cur + "|" + kind + "|") && DRAFT[k].trim());
+  function foot(msg, bad) {
+    const n = mine().length, go = $("#lstGo");
+    for (const b of $("#lstB").querySelectorAll(".pk button")) b.setAttribute("aria-checked", parts(DRAFT[dk(b.parentNode.dataset.id)]).includes(b.dataset.o));
+    for (const a of $("#lstB").querySelectorAll(".an")) a.closest(".li").classList.toggle("has", !!(DRAFT[dk(a.dataset.id)] || "").trim());
+    if (msg !== undefined) { $("#lstM").textContent = msg; $("#lstM").className = bad ? "bad" : ""; }
+    else if (n) { $("#lstM").textContent = "ยังไม่ได้ส่ง — ตอบได้หลายข้อแล้วส่งครั้งเดียว"; $("#lstM").className = ""; }
+    go.hidden = !n; go.textContent = `ส่ง ${n} คำตอบให้ Claude`;
+    $("#lstS").hidden = !n && !$("#lstM").textContent;
+  }
+  let sent = null;                                 // { id, keys } waiting for the Launcher's word
+  function send() {
+    const keys = mine(); if (!keys.length || sent) return;
+    sent = { id: Date.now() + "" + Math.random(), keys }; const id = sent.id;
+    const text = T("คำตอบของฉันจากหน้า Flow") + ":\n" + keys.map((k) => `- ${about[k] || k.split("|")[2]}: ${DRAFT[k].trim().replace(/\s*\n\s*/g, " ")}`).join("\n") + "\n" + T("บันทึกคำตอบลง checklist แล้วทำต่อตามนี้");
+    $("#lstGo").disabled = true;
+    window.parent.postMessage({ type: "flow:answer", id, project: cur, text }, location.origin);
+    setTimeout(() => { if (sent && sent.id === id) result({ id, ok: false, error: "Launcher ไม่ตอบ — กด F5 แล้วส่งใหม่" }); }, 10000);
+  }
+  function result(r) {
+    if (!sent || r.id !== sent.id) return;
+    const keys = sent.keys; sent = null; $("#lstGo").disabled = false;
+    if (r.ok) { for (const k of keys) delete DRAFT[k]; for (const a of $("#lstB").querySelectorAll(".an")) a.firstChild.value = DRAFT[dk(a.dataset.id)] || ""; }
+    foot(r.ok ? `✔ ส่ง ${keys.length} คำตอบให้ Claude แล้ว ดูผลที่ช่องข้อความด้านซ้าย` : "❌ ยังไม่ได้ส่ง: " + r.error, !r.ok);
+  }
+  function open(k) {
+    if (!VIEW[k]) return;
+    kind = k; shown = ""; $("#lstQ").value = ""; $("#lstM").textContent = "";
+    if (!$("#lst").open) $("#lst").showModal();
+    render(DATA && DATA.projects.find((x) => x.id === cur)); $("#lstB").scrollTop = 0;
+  }
+  function init() {
+    const d = $("#lst"), pick = (e) => e.target.closest(".kpi[data-list]");
+    $("#lstX").onclick = () => d.close();
+    d.addEventListener("click", (e) => { if (e.target === d) d.close(); });      // backdrop
+    $("#lstQ").addEventListener("input", filter);
+    $("#lstB").addEventListener("input", (e) => { const a = e.target.closest(".an"); if (a) { DRAFT[dk(a.dataset.id)] = e.target.value; foot(); } });
+    $("#lstB").addEventListener("click", (e) => { const o = e.target.closest(".pk button");
+      if (o) { const k = dk(o.parentNode.dataset.id), all = [...o.parentNode.querySelectorAll("button")].map((x) => x.dataset.o), had = parts(DRAFT[k]), own = had.filter((x) => !all.includes(x));
+        const on = o.parentNode.dataset.multi === "1" ? all.filter((x) => (x === o.dataset.o) !== had.includes(x)) : had.includes(o.dataset.o) ? [] : [o.dataset.o];
+        o.closest(".li").querySelector(".an").firstChild.value = DRAFT[k] = [...on, ...own].join(SEP); foot(); return; }
+      const b = e.target.closest("[data-say]"); if (!b) return;
+      const a = b.closest(".an"); a.firstChild.value = DRAFT[dk(a.dataset.id)] = b.dataset.say; foot(); });
+    $("#lstGo").onclick = send;
+    window.addEventListener("message", (e) => { if (e.source === window.parent && e.origin === location.origin && e.data && e.data.type === "flow:answered") result(e.data); });
+    document.addEventListener("click", (e) => { const k = pick(e); if (k) open(k.dataset.list); });
+    document.addEventListener("keydown", (e) => { const k = (e.key === "Enter" || e.key === " ") && pick(e); if (k) { e.preventDefault(); open(k.dataset.list); } });
+  }
+  return { render, init };
+})();
+LIST.init();
+
+// Agent conversation as a four-panel comic (user 2026-12-24): the 4 newest messages, short text,
+// one cartoon per role. Click a bubble -> popup with the 10 newest messages in full, each with its
+// own Thai translation button (Chrome's on-device Translator: no server, no token, nothing leaves the PC).
+const COMIC = (() => {
+  const PANELS = 4, BOXES = 10;
+  // one coat colour per role [hue, saturation, lightness]: hue alone cannot keep 13 roles apart, and you / PM
+  // were both light blue (user, 2026-12-28). The two teams never share a comic, so they may share colours
+  const COAT = { user: [28, 95, 55], projectmanager: [218, 80, 50], analyst: [178, 80, 32], architect: [270, 70, 62], uxui: [328, 88, 66], database: [193, 90, 64], programmer: [138, 62, 40],
+    debugger: [0, 78, 48], reviewer: [50, 95, 52], security: [228, 45, 24], tester: [82, 72, 52], uat: [305, 55, 32], implementer: [20, 50, 30],
+    librarian: [20, 50, 30], scientist: [138, 62, 40], ranalyst: [178, 80, 32], checker: [50, 95, 52], writer: [328, 88, 66],
+    "super-pm": [270, 70, 62], "super-business": [20, 50, 30], "super-infra": [228, 45, 24], "super-km": [138, 62, 40] };
+  const coat = (k) => COAT[k] || COAT.projectmanager, HUE = (k) => coat(k)[0], hsl = ([h, s, l]) => `hsl(${h} ${s}% ${l}%)`;
+  const tag = (k) => `--k:${hsl(coat(k))};--kt:${[28, 50, 82, 193, 328, 205].includes(HUE(k)) && coat(k)[2] > 50 ? "#15171c" : "#fff"}`;      // the name label wears the coat's colour
+  const name = (k, n) => n || (k === "user" ? "คุณ" : k === "projectmanager" ? LEAD : agName(k));
+  const key = (m) => [m.t, m.from, m.to, m.s[0]].join("|");
+  const stamp = (t) => { const d = new Date(t), z = (n) => String(n).padStart(2, "0");
+    return z(d.getFullYear() % 100) + z(d.getMonth() + 1) + z(d.getDate()) + "|" + z(d.getHours()) + z(d.getMinutes()); };
+
+  const when = (t) => { const d = new Date(t), z = (n) => String(n).padStart(2, "0");      // 25/12/2026 12:51
+    return z(d.getDate()) + "/" + z(d.getMonth() + 1) + "/" + d.getFullYear() + " " + z(d.getHours()) + ":" + z(d.getMinutes()); };
+
+  // ---- cartoons: head at (50,38), body below, the prop hangs on the right arm (pivot 66,72)
+  const HAIR = {
+    short: '<path d="M29 37a21 21 0 0 1 42 0c-6-8-12-10-21-10s-15 3-21 10z"/>',
+    spike: '<path d="M28 36l2-16 8 6 5-12 8 9 8-9 4 12 8-3-1 13c-8-8-34-9-42 0z"/>',
+    bun: '<circle cx="50" cy="13" r="7"/><path d="M29 37a21 21 0 0 1 42 0c-6-8-12-10-21-10s-15 3-21 10z"/>',
+    long: '<path d="M27 64V38a23 23 0 0 1 46 0v26h-8V40c-6-8-24-8-30 0v24z"/>',
+  };
+  const hat = (c) => `<path d="M28 31a22 20 0 0 1 44 0z" fill="${c}"/><rect x="23" y="29" width="54" height="5" rx="2.5" fill="${c}"/>`;
+  const GLASSES = '<g fill="#fff" fill-opacity=".55"><circle cx="42" cy="40" r="6.5"/><circle cx="58" cy="40" r="6.5"/></g><path d="M48.500 40h3"/>';
+  const LOOK = {
+    user: { skin: "#ffd9bd", hair: "#1c1c1c", hs: "short", wear: '<path d="M40 64l10 9 10-9" fill="none" stroke="#fff" stroke-width="4"/>', act: "pulse", sfx: "IDEA!",
+      prop: '<path d="M83 44c9 0 14 6 14 13 0 6-5 8-6 14H75c-1-6-6-8-6-14 0-7 5-13 14-13z" fill="#ffe14d"/><path d="M76 75h14M78 80h10"/>' },
+    projectmanager: { skin: "#f6cfa8", hair: "#3b2a20", hs: "short", wear: '<path d="M50 62l-4 6 4 20 4-20z" fill="#e23b3b"/>', act: "wave", sfx: "GO!",
+      prop: '<rect x="72" y="50" width="20" height="26" rx="2" fill="#c98b4a"/><rect x="75" y="54" width="14" height="19" fill="#fff"/><path d="M77 59h10M77 63h10M77 67h6"/>' },
+    analyst: { skin: "#e9b98c", hair: "#5a3416", hs: "bun", wear: GLASSES, act: "wave", sfx: "HMM…",
+      prop: '<rect x="70" y="50" width="25" height="22" rx="2" fill="#fff"/><path d="M75 68v-6M81 68V58M87 68V54" stroke="#e23b3b" stroke-width="4"/>' },
+    architect: { skin: "#f6cfa8", hair: "#777", hs: "short", hat: hat("#ffd23f"), act: "wave", sfx: "DRAW!",
+      prop: '<rect x="70" y="50" width="26" height="20" fill="#2f6fed"/><path d="M75 66V57l8-4 8 4v9zM81 66v-5h4v5" stroke="#fff" fill="none"/>' },
+    uxui: { skin: "#ffd9bd", hair: "#c2408a", hs: "long", hat: '<ellipse cx="46" cy="20" rx="21" ry="8" fill="#e23b3b" transform="rotate(-12 46 20)"/>', act: "sweep", sfx: "SWISH!",
+      prop: '<path d="M70 58c8-10 27-6 26 5-1 6-7 3-9 6s-3 5-8 4c-7-1-13-8-9-15z" fill="#f1d3a2"/><circle cx="78" cy="59" r="2.500" fill="#e23b3b"/><circle cx="86" cy="58" r="2.500" fill="#2f6fed"/><circle cx="78" cy="67" r="2.500" fill="#1f9d55"/>' },
+    database: { skin: "#c98d5e", hair: "#1c1c1c", hs: "spike", act: "pulse", sfx: "QUERY!",
+      prop: '<path d="M71 54v20c0 6 23 6 23 0V54" fill="#7fd4e8"/><ellipse cx="82.500" cy="54" rx="11.500" ry="4.500" fill="#c9f1fb"/><path d="M71 64c0 6 23 6 23 0" fill="none"/>' },
+    programmer: { skin: "#f6cfa8", hair: "#2a2a2a", hs: "spike", wear: '<path d="M28 38a22 22 0 0 1 44 0" fill="none" stroke-width="4"/><rect x="24" y="35" width="8" height="13" rx="3" fill="#e23b3b"/><rect x="68" y="35" width="8" height="13" rx="3" fill="#e23b3b"/>', act: "type", sfx: "TAP TAP!",
+      prop: '<path d="M64 88l5-22h27l-4 22z" fill="#5b6472"/><path d="M71 69h21l-3 15H68z" fill="#8dffb0"/><path d="M74 74h9M73 78h12" />' },
+    debugger: { skin: "#e9b98c", hair: "#8a3b12", hs: "short", act: "swing", sfx: "GOTCHA!",
+      prop: '<path d="M72 86l10-30" stroke="#8a5a2b" stroke-width="4"/><path d="M74 54c0-14 24-14 24 0-2 12-22 12-24 0z" fill="#fff" fill-opacity=".7"/><ellipse cx="86" cy="53" rx="5" ry="4" fill="#e23b3b"/><path d="M86 49v8M80 50l-3-2M92 50l3-2"/>' },
+    reviewer: { skin: "#ffd9bd", hair: "#6b4a2b", hs: "long", wear: GLASSES, act: "sweep", sfx: "LOOK!",
+      prop: '<path d="M74 82l7-13" stroke="#8a5a2b" stroke-width="5"/><circle cx="85" cy="59" r="11" fill="#c9f1fb" fill-opacity=".85"/><path d="M79 56c2-4 5-5 8-5" stroke="#fff"/>' },
+    security: { skin: "#c98d5e", hair: "#1c1c1c", hs: "short", hat: '<path d="M28 31a22 18 0 0 1 44 0z" fill="#27406e"/><path d="M26 30h50c4 0 4 5 0 5H46z" fill="#16264a"/><circle cx="50" cy="22" r="4" fill="#ffd23f"/>', act: "pulse", sfx: "HALT!",
+      prop: '<path d="M83 46l13 5c0 16-4 24-13 29-9-5-13-13-13-29z" fill="#5b8cff"/><path d="M77 62l5 6 8-12" stroke="#fff" stroke-width="3.500" fill="none"/>' },
+    tester: { skin: "#f6cfa8", hair: "#d9a441", hs: "bun", wear: '<rect x="32" y="33" width="36" height="13" rx="6" fill="#8fe3ff" fill-opacity=".6"/>', act: "shake", sfx: "FIZZ!",
+      prop: '<path d="M78 48h10v11l9 19c1 3-1 5-4 5H73c-3 0-5-2-4-5l9-19z" fill="#fff"/><path d="M75 67h16l5 12c0 1-1 2-3 2H73c-2 0-3-1-2-2z" fill="#a6e22e"/><circle class="bub" cx="82" cy="62" r="2.500" fill="#a6e22e"/><circle class="bub b2" cx="87" cy="58" r="1.800" fill="#a6e22e"/>' },
+    uat: { skin: "#e9b98c", hair: "#444", hs: "long", act: "wave", sfx: "NICE!",
+      prop: '<path d="M74 62h5l4-12c5-1 6 4 4 10h8c3 0 3 4 1 5 2 1 1 4 0 5 1 2 0 4-1 5 0 2-1 3-4 3H79h-5z" fill="#ffd23f"/>' },
+    implementer: { skin: "#f6cfa8", hair: "#3b2a20", hs: "short", hat: '<circle cx="50" cy="38" r="25" fill="#c9f1fb" fill-opacity=".35"/>', act: "fly", sfx: "LAUNCH!",
+      prop: '<path d="M84 40c8 8 9 20 5 30H79c-4-10-3-22 5-30z" fill="#fff"/><circle cx="84" cy="56" r="4" fill="#5b8cff"/><path d="M78 64l-6 10 8-4zM90 64l6 10-8-4z" fill="#e23b3b"/><path class="fire" d="M80 71l4 14 4-14z" fill="#ffb02e"/>' },
+  };
+  for (const [k, as] of [["librarian", "database"], ["scientist", "tester"], ["ranalyst", "analyst"], ["checker", "reviewer"], ["writer", "uxui"],
+    ["super-pm", "projectmanager"], ["super-business", "analyst"], ["super-infra", "security"], ["super-km", "librarian"]]) LOOK[k] = LOOK[as];
+  // props of their own (user, 2026-12-28); face replaces the whole head
+  LOOK.librarian = { ...LOOK.database, act: "wave", sfx: "FOUND!",
+    prop: '<path d="M83 56c-5-4-11-4-16-3v21c5-1 11-1 16 3 5-4 11-4 16-3V53c-5-1-11-1-16 3z" fill="#fff"/><path d="M83 56v21"/><path d="M71 59c3 0 6 0 8 2M71 65c3 0 6 0 8 2M95 59c-3 0-6 0-8 2M95 65c-3 0-6 0-8 2" fill="none" stroke="#7a8794" stroke-width="1.6"/>' };
+  LOOK["super-km"] = { ...LOOK.librarian, sfx: "NOTED!" };
+  LOOK.scientist = LOOK.librarian;
+  LOOK.writer = { ...LOOK.uxui, sfx: "SCRIBBLE!",
+    prop: '<path d="M70 52h18l6 6v22H70z" fill="#fff"/><path d="M74 60h11M74 65h14M74 70h8" stroke="#7a8794" stroke-width="1.6"/><path d="M83 74l2-7 12-19 5 3-12 19z" fill="#2f6fed"/><path d="M83 74l2-7 5 3z" fill="#ffe14d"/>' };
+  // the worker of /xsuperagent does everything itself: hard hat and wrench instead of the manager's tie and clipboard
+  LOOK.worker = { skin: "#f6cfa8", hair: "#3b2a20", hs: "short", hat: '<path d="M28 31a22 19 0 0 1 44 0z" fill="#ffd23f"/><path d="M22 31h56" stroke-width="4"/>', act: "swing", sfx: "BUILD!",
+    prop: '<path d="M74 86l12-24" stroke="#5b6472" stroke-width="7"/><path d="M80 63c-4-8 1-16 9-16l-3 8 4 4 8-3c1 8-8 14-15 9z" fill="#c3d0d8"/>' };
+  const lookOf = (role) => KIND === "super" && role === "projectmanager" ? LOOK.worker : LOOK[role] || LOOK.projectmanager;
+  function actor(role, listening) {
+    const L = lookOf(role), c = hsl(coat(role));
+    const mouth = listening ? '<path d="M45 49q5 4 10 0" fill="none"/>' : '<ellipse class="mouth" cx="50" cy="50" rx="5" ry="4" fill="#7a1f1f"/>';
+    return `<svg class="actor ${listening ? "listen" : "talk"} act-${L.act}" viewBox="0 0 104 112" aria-hidden="true" stroke="#15171c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+      <g class="bob"><path d="M24 114V84c0-14 10-22 26-22s26 8 26 22v30z" fill="${c}"/>
+      ${L.face ? L.face(listening) : `<circle cx="50" cy="38" r="20" fill="${L.skin}"/><g fill="${L.hair}">${HAIR[L.hs]}</g>
+      <g class="eyes" fill="#15171c"><circle cx="42" cy="40" r="2"/><circle cx="58" cy="40" r="2"/></g>${mouth}`}${L.wear || ""}${L.hat || ""}</g>
+      ${listening ? "" : `<g class="prop"><path d="M68 78l8 0" stroke="${L.skin}" stroke-width="7"/>${L.prop}</g>`}</svg>`;
+  }
+
+  // ---- four panels
+  function panel(m) {
+    const el = document.createElement("div"), sfx = lookOf(m.from).sfx;
+    el.className = "pn"; el.style.setProperty("--h", HUE(m.from)); el.dataset.k = key(m);
+    el.innerHTML = `<div class="cap"><b style="${tag(m.from)}">${esc(name(m.from, m.from_name))}</b>${m.to ? `→<b style="${tag(m.to)}">${esc(name(m.to, m.to_name))}</b>` : ""}${m.task ? `<i>${esc(m.task)}</i>` : ""}</div>
+      <button class="bb" type="button" title="Show full message"><span class="bt"${m.intro ? "" : " data-own"}>${esc(m.short || m.s[0])}</span></button>
+      <div class="stage">${actor(m.from)}<em>${esc(sfx)}</em>${m.to ? actor(m.to, true) : ""}</div>
+      <div class="when">${m.intro ? "แนะนำทีม" : when(m.t)}</div>`;
+    if (m.intro) Object.assign(el.querySelector(".bb"), { disabled: true, title: "" }); else el.querySelector(".bb").onclick = () => open(el.dataset.k);
+    return el;
+  }
+  // nobody has talked yet: the team says what each of them does, so the strip is never empty (user, 2026-12-31)
+  const INTRO = {
+    super: [["projectmanager", "สั่งงานมาได้เลย ลงมือทำเองทั้งหมด"], ["super-pm", "คุมเป้าหมาย และตรวจงานก่อนส่ง"], ["super-business", "ดูว่าตัวเลขและกฎธุรกิจถูกต้อง"], ["super-infra", "ดูความปลอดภัย และวิธีที่เร็วที่สุด"], ["super-km", "จดวิธีที่ถูกและเร็วไว้ใช้ซ้ำ"]],
+    program: [["projectmanager", "รับงานแล้วแบ่งให้ทีม"], ["programmer", "เขียนโปรแกรมทีละชิ้น พร้อมเทสต์"], ["reviewer", "ตรวจโค้ดก่อนผ่าน"], ["tester", "ทดสอบทั้งชุดก่อนส่ง"]],
+    research: [["projectmanager", "แบ่งโจทย์เป็นคำถามย่อย แล้วให้คุณยืนยัน"], ["scientist", "ค้นคนละคำถาม พร้อมกัน"], ["scientist", "ส่งข้อเท็จจริงพร้อมลิงก์และวันที่"], ["projectmanager", "เทียบแหล่ง เขียนร่างให้คุณดู แล้วบันทึกเอกสาร"]] };
+  const intro = () => INTRO[KIND].map(([from, text]) => ({ t: 0, from, to: "", s: [text], short: text, intro: true }));
+  let list = [];
+  // boxes: same messages stay in the DOM (scroll position and translations survive), new ones are appended
+  function sync(root, sel, msgs, make) {
+    const keep = new Set(msgs.map(key)), have = new Set();
+    for (const el of [...root.children]) if (keep.has(el.dataset.k)) have.add(el.dataset.k); else el.remove();
+    const first = !have.size, added = [];
+    for (const m of msgs) if (!have.has(key(m))) { const el = make(m); if (!first) el.classList.add("new"); added.push(el); }
+    root.append(...added);
+    return added.length;
+  }
+  function render(p) {
+    list = (p.chat || []).slice(-BOXES);
+    const box = $("#comic");
+    const show = list.length ? list.slice(-PANELS) : intro();
+    box.classList.toggle("intro", !list.length); box.style.setProperty("--n", Math.max(PANELS, show.length));
+    sync(box, ".pn", show, panel);
+    if ($("#talk").open) popup();
+  }
+
+  // ---- popup: 10 newest messages in full, one row per sentence ending with yymmdd|hhmm
+  function msgBox(m) {
+    const el = document.createElement("section");
+    el.className = "mb"; el.style.setProperty("--h", HUE(m.from)); el.dataset.k = key(m);
+    const all = m.s.join(""), thai = (all.match(/[\u0e00-\u0e7f]/g) || []).length > (all.match(/[a-z]/gi) || []).length / 2;
+    const rows = m.more ? [...m.s, `… +${m.more} more sentences`] : m.s;
+    el.innerHTML = `<header><b>${esc(name(m.from, m.from_name))}</b>${m.to ? `<span>→ ${esc(name(m.to, m.to_name))}</span>` : ""}${m.task ? `<span>[${esc(m.task)}]</span>` : ""}
+      <button class="tr" type="button" title="แปลข้อความนี้เป็นไทย"${thai ? " hidden" : ""}>🌐 แปลไทย</button></header><div class="er" role="status" hidden></div>
+      ${rows.map((x) => `<div class="rw"><span class="tx" data-own>${esc(x)}</span><span class="ts">${stamp(m.t)}</span></div>`).join("")}`;
+    el.querySelector(".tr").onclick = () => translate(el, rows);
+    return el;
+  }
+  function popup() {
+    const box = $("#talkList"), bottom = box.scrollHeight - box.scrollTop - box.clientHeight < 30;
+    const n = sync(box, ".mb", list, msgBox);
+    filter();
+    if (n && bottom) box.scrollTop = box.scrollHeight;
+  }
+  function filter() {
+    const q = $("#talkQ").value.trim().toLowerCase();
+    for (const el of $("#talkList").children) el.hidden = !!q && !el.textContent.toLowerCase().includes(q);
+  }
+  function open(k) {
+    $("#talkQ").value = ""; $("#talk").showModal(); popup();
+    const el = [...$("#talkList").children].find((x) => x.dataset.k === k);
+    if (el) { el.scrollIntoView({ block: "start" }); el.classList.add("pick"); setTimeout(() => el.classList.remove("pick"), 1500); }
+  }
+
+  // ---- translation of one box
+  let engine = null;
+  function getEngine(progress) {
+    if (!("Translator" in self)) return Promise.reject(new Error("เบราว์เซอร์นี้ไม่มีตัวแปลในเครื่อง (ต้องใช้ Chrome 138 ขึ้นไป)"));
+    engine ??= Translator.create({ sourceLanguage: "en", targetLanguage: "th",
+      monitor: (mo) => mo.addEventListener("downloadprogress", (e) => progress(e.loaded)) })
+      .catch((e) => { engine = null; throw new Error("เปิดตัวแปลไม่ได้: " + e.message); });
+    return engine;
+  }
+  async function translate(el, rows) {
+    const b = el.querySelector(".tr"), er = el.querySelector(".er"), tx = [...el.querySelectorAll(".tx")];
+    const show = (arr, th) => { tx.forEach((t, i) => t.textContent = arr[i]); el.classList.toggle("th", th); b.textContent = th ? "🌐 ต้นฉบับ EN" : "🌐 แปลไทย"; };
+    if (el.classList.contains("th")) return show(rows, false);
+    if (el.thai) return show(el.thai, true);
+    b.disabled = true; er.hidden = true; b.textContent = "กำลังแปล…";
+    try {
+      const t = await getEngine((x) => { b.textContent = `โหลดตัวแปล ${Math.round(x * 100)}%`; });
+      const out = [];
+      for (const r of rows) { out.push(await t.translate(r)); b.textContent = `กำลังแปล ${out.length}/${rows.length}`; }
+      el.thai = out; show(out, true);
+    } catch (e) { er.textContent = e.message; er.hidden = false; b.textContent = "🌐 แปลไทย"; }
+    b.disabled = false;
+  }
+
+  function init() {
+    const d = $("#talk");
+    $("#talkX").onclick = () => d.close();
+    d.addEventListener("click", (e) => { if (e.target === d) d.close(); });      // backdrop
+    $("#talkQ").addEventListener("input", filter);
+  }
+  const reset = () => { $("#talkList").textContent = ""; if ($("#talk").open) $("#talk").close(); };
+  return { render, init, reset };
+})();
+COMIC.init();
+
+function renderTimeline(p, now) {
+  const span = 6 * 60 * MIN, t0 = now - span, lanes = ROLES.filter((k) => p.runs.some((r) => r.agent === k && (r.end || now) > t0));
+  const x = (t) => Math.max(0, (t - t0) / span * 100);
+  $("#tl").innerHTML = lanes.length ? lanes.map((k) => `<div class="lane"><span>${agIcon(k)} ${agName(k)}</span><div class="tr">${
+    p.runs.filter((r) => r.agent === k && (r.end || now) > t0).map((r) => { const a = x(r.start), b = x(r.end || now);
+      return `<div class="bx ${r.state}" style="left:${a}%;width:${Math.max(.3, b - a)}%" data-ownt title="${esc(r.name || "")} ${esc(r.task)} ${esc(r.desc)} · ${dt(r.start)}–${r.end ? dt(r.end) : T("ตอนนี้")} · ${dur((r.end || now) - r.start)}"></div>`; }).join("")}</div></div>`).join("")
+    + `<div class="tlax"><span></span><div>${[6, 4, 2, 0].map((h) => `<span>${h ? "-" + h + (ENG ? " h" : " ชม.") : "ตอนนี้"}</span>`).join("")}</div></div>` : `<div class="muted">ไม่มีงานใน 6 ชม.ล่าสุด</div>`;
+}
+
+const COLS = [["id", "ID"], ["step", "ขั้น"], ["task", "งาน"], ["owner", "ผู้ทำ"], ["status", "สถานะ"], ["est", "ประมาณ (ชม.)", 1], ["act", "จริง (ชม.)", 1]];
+const ST = { done: "เสร็จ", prog: "กำลังทำ", block: "ติด", todo: "รอ" };
+function renderTasks(p) {
+  let rows = p.tasks.filter((t) => match(t.id + t.task + t.owner + t.step + ST[t.status]));
+  if (sortState.k) { const k = sortState.k, d = sortState.dir; rows = [...rows].sort((a, b) => (a[k] > b[k] ? 1 : a[k] < b[k] ? -1 : 0) * d); }
+  else { const o = { prog: 0, block: 1, todo: 2, done: 3 }; rows = [...rows].sort((a, b) => o[a.status] - o[b.status]); }
+  const sum = (k) => rows.reduce((s, t) => s + (t[k] || 0), 0);
+  $("#tC").textContent = `${rows.length} / ${p.tasks.length}`;
+  $("#tt").innerHTML = `<thead><tr>${COLS.map(([k, l, n]) => `<th data-k="${k}" class="${n ? "num" : ""}">${l}</th>`).join("")}</tr></thead><tbody>
+    <tr class="total"><td>TOTAL</td><td></td><td>${rows.length} task</td><td></td><td></td><td class="num">${sum("est").toFixed(1)}</td><td class="num">${sum("act").toFixed(1)}</td></tr>
+    ${rows.map((t) => `<tr><td>${esc(t.id)}</td><td data-own>${esc(t.step)}</td><td class="wrap" data-own>${esc(t.task)}</td><td data-own>${esc(t.owner)}</td><td><span class="st ${t.status}">${ST[t.status]}</span></td><td class="num">${t.est ? t.est.toFixed(1) : ""}</td><td class="num">${t.act ? t.act.toFixed(1) : ""}</td></tr>`).join("")}</tbody>`;
+  $("#tt").querySelectorAll("th").forEach((th) => th.onclick = () => {
+    const k = th.dataset.k; sortState.dir = sortState.k === k ? -sortState.dir : -1; sortState.k = k; renderTasks(p); });
+}
+
+const teams = () => (DATA && DATA.teams) || ["super", "program", "research"];
+function emptyProject(id) {
+  const name = new URLSearchParams(location.search).get("n") || id;
+  return { id, kind: teams()[0], name, dir: name, active: false, finished: false, team: false, job: 0, pm: { state: "off", since: null, last: null, questions: [] }, headless: null,
+    progress: { total: 0, done: 0, prog: 0, block: 0, todo: 0, pct: 0 }, eta: { remain_h: 0, ratio: 1, par: 1, finish: null },
+    tasks: [], questions: [], errors: [], waiting: [], runs: [], chat: [], events: [], workbook: "" };
+}
+
+function tickClocks() {
+  const now = Date.now();
+  document.querySelectorAll("[data-since]").forEach((el) => { const s = +el.dataset.since; el.textContent = s ? dur(now - s) : "—"; });
+  if (DATA) { const age = now - DATA.generated, live = $("#live");
+    live.classList.toggle("stale", age > 30000);
+    $("#liveTx").textContent = age > 30000 ? `ข้อมูลหยุดอัปเดต ${dur(age)} — ตัวเก็บข้อมูลไม่ทำงาน ปิดแล้วเปิด Launcher ใหม่` : `สด · อัปเดต ${hhmm(DATA.generated)} · ${DATA.projects.length} project`; }
+}
+
+// ---- which team is drawn, and the finished research of the program (user 2026-12-28)
+// Without a choice the page follows the newest work, as before; a choice holds for that program until the page is reloaded.
+const TEAM = (() => {
+  const pick = {};                                    // project id -> one of KINDS
+  const OFF = { state: "off", since: null, last: null, questions: [] };
+  const at = (p) => pick[p.id] || kindOf(p);
+  const side = (p, k) => p.others ? p.others[k] : p.other?.kind === k ? p.other : null;      // other: a collector older than 2026-12-31
+  const view = (p) => at(p) === kindOf(p) ? p : { ...p, question: "", scientists: [], marks: {}, super: null, jobs: [], job: 0, pm: OFF, runs: [], chat: [], ...(side(p, at(p)) || {}), kind: at(p), swapped: true };
+  const busy = (p, k) => { const v = kindOf(p) === k ? p : side(p, k); return !!v && (v.pm.state === "work" || v.pm.state === "ask" || v.runs.some((r) => r.state === "run")); };
+  function draw(p) {                                  // p = the program as collected
+    const k = at(p), b = (id, tx) => `<button type="button" role="tab" data-team="${id}" aria-selected="${id === k}" title="${busy(p, id) ? "กำลังทำงาน" : "ไม่ได้ทำงานอยู่"}"><i class="${busy(p, id) ? "on" : ""}"></i>${tx}</button>`;
+    const html = `<span class="tsw" role="tablist" aria-label="ทีมที่แสดง">${["super", "program", "research"].filter((x) => x === k || teams().includes(x)).map((x) => b(x, KINDS[x][2])).join("")}</span>${k === "research" ? `<button type="button" id="resOpen">📚 งานค้นคว้าที่ผ่านมา</button>` : k === "super" ? `<button type="button" id="saOpen">📘 ตำราวิธีและงานที่ผ่านมา</button>` : ""}`;
+    const el = $("#team"); if (el && el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-team]"); if (!b) return;
+    pick[cur] = b.dataset.team; firstPaint = true; render();
+  });
+  return { view, draw };
+})();
+
+// Markdown of the reports -> HTML; everything is escaped first, links stay text
+function mdHtml(src) {
+  const inl = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[\s(])\*([^*\s][^*]*)\*(?=[\s).,;:]|$)/g, "$1<i>$2</i>");
+  const L = src.replace(/\r/g, "").replace(/^---\n[\s\S]*?\n---\n/, "").split("\n"), out = [];
+  const cells = (s) => s.trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((c) => inl(c.trim().replace(/\\\|/g, "|")));
+  for (let i = 0; i < L.length; i++) {
+    const s = L[i]; let m;
+    if (/^\s*```/.test(s)) { const c = []; while (++i < L.length && !/^\s*```/.test(L[i])) c.push(L[i]); out.push(`<pre>${esc(c.join("\n"))}</pre>`); }
+    else if (/^\s*\|/.test(s) && /^\s*\|?[\s:|-]+\|[\s:|-]*$/.test(L[i + 1] || "")) {
+      const r = []; const h = cells(s); i++; while (/^\s*\|/.test(L[i + 1] || "")) r.push(cells(L[++i]));
+      out.push(`<div class="tw"><table><thead><tr>${h.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>${r.map((x) => `<tr>${x.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
+    } else if ((m = /^(#{1,6})\s+(.*)$/.exec(s))) out.push(`<h${Math.min(6, m[1].length + 1)}>${inl(m[2])}</h${Math.min(6, m[1].length + 1)}>`);
+    else if ((m = /^(\s*)(?:[-*+]|(\d+)[.)])\s+(.*)$/.exec(s))) out.push(`<div class="mli" style="margin-left:${Math.min(4, m[1].length / 2) * 16}px"><span>${m[2] ? m[2] + "." : "•"}</span><div>${inl(m[3])}</div></div>`);
+    else if (/^\s*(?:---+|\*\*\*+)\s*$/.test(s)) out.push("<hr>");
+    else if ((m = /^>\s?(.*)$/.exec(s))) out.push(`<blockquote>${inl(m[1])}</blockquote>`);
+    else if (s.trim()) { const t = [s.trim()]; while (L[i + 1] && L[i + 1].trim() && !/^\s*(?:[-*+]\s|\d+[.)]\s|#|\||```|>)/.test(L[i + 1])) t.push(L[++i].trim()); out.push(`<p>${inl(t.join(" "))}</p>`); }
+  }
+  return out.join("");
+}
+const RESEARCH = (() => {
+  let list = [], of = "", turn = 0;
+  const day = (t) => new Date(t).toLocaleDateString(LOC, { day: "numeric", month: "short", year: "numeric" });
+  async function ask(f) {
+    try {
+      const r = await fetch("/api/research?p=" + encodeURIComponent(of) + (f ? "&f=" + encodeURIComponent(f) : ""), { cache: "no-store" });
+      if (r.status === 404 || !(r.headers.get("content-type") || "").includes("json")) return { ok: false, error: "Launcher ที่รันอยู่ยังเป็นรุ่นเก่า — restart Launcher ก่อน" };
+      return await r.json();
+    } catch (e) { return { ok: false, error: "ติดต่อ Launcher ไม่ได้ เปิดหน้านี้ผ่าน Launcher" }; }
+  }
+  const btn = (f, tx, cls) => `<button type="button" class="${cls || ""}" data-f="${esc(f)}"${cls ? "" : " data-own"}>${esc(tx)}</button>`;      // no class = a file name
+  const mark = (on) => { $("#resB").toggleAttribute("data-own", on); $("#resT").toggleAttribute("data-own", on); };                  // a report is shown as written
+  function show() {
+    const q = $("#resQ").value.trim().toLowerCase(); mark(false);
+    const hit = list.filter((t) => !q || [t.id, t.name, t.title, ...t.files].join(" ").toLowerCase().includes(q));
+    $("#resB").className = ""; $("#resBack").hidden = true; $("#resQ").hidden = false;
+    $("#resT").textContent = `📚 งานค้นคว้า ${hit.length} เรื่อง`;
+    $("#resB").innerHTML = hit.map((t) => `<div class="li"><div class="h">${esc(t.id || (t.folder ? "งาน" : "บันทึก"))} · ${day(t.at)}${t.folder ? ` · <b class="${t.done ? "ok" : "wt"}">${t.done ? "มีผลสรุปแล้ว" : "ยังไม่มีผลสรุป"}</b>` : ""}</div><div data-own>${esc(t.title)}</div>
+      <div class="rb">${t.main ? btn(t.main, t.folder ? "อ่านผลสรุป" : "อ่าน", "go") : ""}</div>
+      ${t.files.length > (t.main ? 1 : 0) ? `<details><summary>เอกสารทั้งหมด ${t.files.length} ไฟล์</summary><div class="rb">${t.files.map((f) => btn(f, t.folder ? f.split("/").slice(1).join("/") : f)).join("")}</div></details>` : ""}</div>`).join("")
+      || `<div class="muted">${list.length ? "ไม่พบเรื่องที่ค้นหา" : "โปรแกรมนี้ยังไม่มีงานค้นคว้า"}</div>`;
+  }
+  async function open() {
+    const n = ++turn; of = cur; list = []; mark(false);
+    $("#resQ").value = ""; $("#resQ").hidden = false; $("#resBack").hidden = true; $("#resT").textContent = "📚 งานค้นคว้า"; $("#resB").className = ""; $("#resB").innerHTML = `<div class="muted">กำลังอ่านรายการ…</div>`;
+    if (!$("#res").open) $("#res").showModal();
+    const r = await ask(); if (n !== turn) return;
+    if (!r.ok) { $("#resB").innerHTML = `<div class="muted">❌ ${esc(r.error)}</div>`; return; }
+    list = r.topics; show();
+  }
+  async function readFile(f) {
+    const n = ++turn, b = $("#resB");
+    $("#resBack").hidden = false; $("#resQ").hidden = true; $("#resT").textContent = f; b.className = "rd"; b.innerHTML = `<div class="muted">กำลังเปิด…</div>`;
+    const r = await ask(f); if (n !== turn) return;
+    if (!r.ok) { b.innerHTML = `<div class="muted">❌ ${esc(r.error)}</div>`; return; }
+    mark(true);
+    if (r.html) {                                     // a paper: its own page, no scripts, no access to the Launcher
+      const i = document.createElement("iframe"); i.setAttribute("sandbox", ""); i.title = f; i.srcdoc = r.text; b.className = "rd fr"; b.replaceChildren(i);
+    } else b.innerHTML = /\.md$/i.test(f) ? mdHtml(r.text) : `<pre>${esc(r.text)}</pre>`;
+    b.scrollTop = 0;
+  }
+  const d = $("#res");
+  $("#resX").onclick = () => d.close(); $("#resBack").onclick = () => { turn++; show(); };
+  d.addEventListener("click", (e) => { const b = e.target.closest("[data-f]"); if (e.target === d) d.close(); else if (b) readFile(b.dataset.f); });
+  d.addEventListener("close", () => { turn++; });
+  $("#resQ").addEventListener("input", show);
+  document.addEventListener("click", (e) => { if (e.target.closest("#resOpen")) open(); });
+  return { open };
+})();
+
+// the method book (every program together) and the finished jobs of this program; both come with the super side of the program
+(() => {
+  const sort = { book: ["tu", 1], jobs: ["at", -1] }, d = $("#sa");
+  const STATE = { proven: "พิสูจน์แล้ว", trial: "กำลังทดลอง", retired: "เลิกใช้" }, day = (t) => new Date(t).toLocaleDateString(LOC, { day: "numeric", month: "short", year: "2-digit" });
+  const COLS = {      // key, heading, numeric, cell, how the TOTAL row counts it
+    book: [["kind", "งาน", 0, (r) => own(r.kind)], ["method", "วิธี", 0, (r) => `${own(r.method)}<div class="muted" data-own>${esc(r.how)}</div>`], ["n", "ใช้ (ครั้ง)", 1, null, "sum"], ["ok", "ผ่าน (ครั้ง)", 1, null, "sum"],
+      ["tu", "TU เฉลี่ย", 1, (r) => kTU(r.tu)], ["min", "นาทีเฉลี่ย", 1], ["state", "สถานะ", 0, (r) => STATE[r.state] || esc(r.state)]],
+    jobs: [["at", "จบเมื่อ", 0, (r) => day(r.at)], ["goal", "งาน", 0, (r) => own(r.goal)], ["reached", "ผล", 0, (r) => `${r.reached ? "ถึงเป้า" : "ไม่ถึงเป้า"}<div class="muted">${r.value ? own(r.value) : "ไม่ได้วัด"} / เป้า ${own(r.target)}</div>`],
+      ["steps", "ขั้น", 1, null, "sum"], ["tu", "TU", 1, (r) => kTU(r.tu), "sum"], ["min", "นาที", 1, null, "sum"]] };
+  function table(id, rows, empty) {
+    if (!rows.length) return `<div class="muted">${empty}</div>`;
+    const [key, dir] = sort[id], q = $("#saQ").value.trim().toLowerCase(), C = COLS[id];
+    const hit = rows.filter((r) => !q || Object.values(r).join(" ").toLowerCase().includes(q)).sort((a, b) => (typeof a[key] === "number" ? a[key] - b[key] : String(a[key]).localeCompare(String(b[key]), "th")) * dir);
+    const cell = (c, r) => `<td${c[2] ? ' class="nu"' : ""}>${c[3] ? c[3](r) : esc(r[c[0]])}</td>`;
+    const tot = Object.fromEntries(C.filter((c) => c[4]).map((c) => [c[0], hit.reduce((n, r) => n + r[c[0]], 0)]));
+    return `<table data-id="${id}"><thead><tr>${C.map((c) => `<th data-k="${c[0]}"${c[2] ? ' class="nu"' : ""}>${c[1]}</th>`).join("")}</tr></thead><tbody>
+      <tr class="tot">${C.map((c, i) => c[4] ? cell(c, tot) : `<td>${i ? "" : "รวม " + hit.length}</td>`).join("")}</tr>${hit.map((r) => `<tr>${C.map((c) => cell(c, r)).join("")}</tr>`).join("")}</tbody></table>`;
+  }
+  function show() {
+    const p = DATA && DATA.projects.find((x) => x.id === cur);
+    const v = p ? TEAM.view(p) : {};
+    $("#saB").innerHTML = `<h4>ตำราวิธี (ใช้ร่วมกันทุกโปรแกรม)</h4>${table("book", v.book || [], "ยังไม่มีวิธีในตำรา จะเริ่มมีเมื่อจบขั้นงานแรก")}<h4>งานที่จบแล้วของโปรแกรมนี้</h4>${table("jobs", v.jobs || [], "ยังไม่มีงานที่จบ")}`;
+  }
+  document.addEventListener("click", (e) => { if (e.target.closest("#saOpen")) { $("#saQ").value = ""; show(); d.showModal(); } });
+  d.addEventListener("click", (e) => { const th = e.target.closest("th[data-k]"); if (e.target === d) d.close();
+    if (th) { const s = sort[th.closest("table").dataset.id]; s[1] = s[0] === th.dataset.k ? -s[1] : -1; s[0] = th.dataset.k; show(); } });
+  $("#saX").onclick = () => d.close(); $("#saQ").addEventListener("input", show);
+})();
+
+function render() {
+  if (!DATA) return;
+  if (!DATA.projects.some((p) => p.id === cur)) {
+    // Launcher asks for one program: never show another one; not used yet = the same page, grey
+    if (EMBED && cur) DATA.projects.push(emptyProject(cur));
+    else if (DATA.projects.length) cur = DATA.projects[0].id;
+    else return;
+  }
+  renderTabs();
+  const all = DATA.projects.find((x) => x.id === cur), p = TEAM.view(all), now = DATA.generated;
+  useLayout(kindOf(p));
+  if (built !== p.id + KIND) buildShell(p);      // kind changed while open: new shell
+  TEAM.draw(all);
+  renderKpis(p, now); renderFlow(p, now); renderSide(p, now); COMIC.render(p); renderTimeline(p, now); renderTasks(p);
+  document.title = (p.pm.state === "ask" ? "⏳ " : "") + p.name + " — ทีม Agent สด";
+  firstPaint = false;
+  tickClocks();
+}
+
+// what the page shows: same data = no redraw. Ages in minutes still move, so once a minute it redraws anyway
+const sigOf = (d) => Math.floor(d.generated / MIN) + JSON.stringify(d.projects, (k, v) => (k === "finish" && v ? Math.floor(v / MIN) : v));
+let drawn = "";
+function load() {
+  const s = document.createElement("script");
+  s.src = "data.js?t=" + Date.now() + (EMBED && cur ? "&p=" + encodeURIComponent(cur) : "");   // Launcher then sends this program only
+  s.onload = () => { s.remove(); if (window.__LIVE && (!DATA || window.__LIVE.generated !== DATA.generated)) {
+    DATA = window.__LIVE; const sig = sigOf(DATA);
+    if (sig !== drawn) { drawn = sig; render(); } else tickClocks(); } };
+  s.onerror = () => s.remove();
+  document.head.appendChild(s);
+}
+$("#q").addEventListener("input", () => DATA && render());
+// Launcher writes the command into the box of the open tab and sends nothing: what is sent is always what the box shows
+(() => {
+  const WAYS = [["xsuperagent", "🛠️", "Super Agent", "ทำคนเดียว มีผู้ตรวจตอนจบ"], ["xprojectmanager", "👥", "เขียนโปรแกรม", "ทีมโปรแกรมมีหัวหน้าทีม"], ["xresearch", "🔎", "ค้นคว้า", "ทีมค้นคว้า ร่างรอคุณอนุมัติ"]];
+  const el = $("#ways"); let sig = null;
+  const host = () => { try { return EMBED && parent !== window && parent.JobWays; } catch (e) { return null; } };
+  async function draw() {
+    const L = host(); if (!L) return;
+    const have = await L.have(), ways = have.includes("xautohandoff") ? WAYS.filter((w) => have.includes(w[0])) : [], now = ways.map((w) => w[0]).join();
+    if (now === sig) return;
+    sig = now; el.hidden = !ways.length;
+    el.innerHTML = `<span>ทำงานยาวๆ</span>` + ways.map(([id, ic, name, what]) => `<button data-way="${id}" title="/${id} · ${what}\nกดแล้วคำสั่งขึ้นในช่องพิมพ์ของ tab นี้ พร้อมทำงานยาวๆ แบบไม่หยุดถาม พิมพ์งานต่อท้ายแล้วกด Enter\nไม่พิมพ์อะไร = ทำงานที่ค้างใน checklist"><i style="font-style:normal">${ic}</i>${name}</button>`).join("");
+  }
+  el.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-way]"), L = host(); if (!b || !L) return;
+    if (await L.run(b.dataset.way)) { b.classList.add("done"); setTimeout(() => b.classList.remove("done"), 1200); }
+  });
+  draw(); setInterval(draw, 4000);
+})();
+load(); setInterval(load, 4000); setInterval(tickClocks, 1000);
+</script>
+</body>
+</html>

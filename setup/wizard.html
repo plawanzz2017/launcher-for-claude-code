@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="th" data-lang="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ติดตั้ง Launcher</title>
+<link rel="icon" href="data:,">
+<style>
+:root { --bg: #f3f5f4; --panel: #fff; --text: #17211c; --muted: #56635c; --line: #d5dcd8; --accent: #12704a; --soft: #e3f1ea; --bad: #b3261e; --warn: #8a5a00; }
+:root[data-theme="dark"] { --bg: #0e1311; --panel: #161d1a; --text: #e8eeeb; --muted: #9baaa2; --line: #2c3833; --accent: #45d08f; --soft: #17322605; --soft: #173226; --bad: #ff8a80; --warn: #f2c26b; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 "Segoe UI", "Leelawadee UI", system-ui, sans-serif; }
+.app { display: grid; grid-template-columns: 230px minmax(0, 1fr); min-height: 100vh; }
+nav { padding: 28px 18px; border-right: 1px solid var(--line); }
+nav h1 { font-size: 20px; margin: 0 0 20px; }
+nav button { display: block; width: 100%; text-align: left; padding: 9px 12px; margin: 2px 0; border: 0; border-radius: 8px; background: none; color: var(--muted); font: inherit; cursor: pointer; }
+nav button[aria-current] { background: var(--soft); color: var(--accent); font-weight: 650; }
+nav button:disabled { opacity: .5; cursor: default; }
+main { display: flex; flex-direction: column; height: 100vh; min-width: 0; }
+.page { flex: 1; overflow: auto; padding: 32px 40px; }
+.page > * { max-width: 860px; }
+h2 { font-size: 26px; line-height: 1.25; margin: 0 0 6px; }
+.lead { color: var(--muted); margin: 0 0 22px; }
+footer { display: flex; gap: 12px; align-items: center; padding: 14px 40px; border-top: 1px solid var(--line); background: var(--panel); }
+#msg { flex: 1; color: var(--bad); }
+.btn { padding: 9px 18px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); font: inherit; cursor: pointer; }
+.btn.main { background: var(--accent); border-color: var(--accent); color: var(--panel); font-weight: 650; }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn.small { padding: 5px 12px; font-size: 14.5px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.row { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 4px 10px; padding: 12px 0; border-bottom: 1px solid var(--line); align-items: start; }
+.row.child { margin-left: 36px; }
+.row p { margin: 0; color: var(--muted); font-size: 15px; }
+.row label { font-weight: 600; cursor: pointer; }
+input[type=checkbox] { width: 18px; height: 18px; margin: 4px 0 0; accent-color: var(--accent); }
+.tag { font-size: 13.5px; color: var(--accent); white-space: nowrap; }
+.ok { color: var(--accent); } .bad { color: var(--bad); } .warn { color: var(--warn); }
+code { font: 14px Consolas, monospace; background: var(--soft); padding: 2px 7px; border-radius: 5px; overflow-wrap: anywhere; }
+code.once { display: block; width: fit-content; margin: 0 0 18px; user-select: all; }
+input[type=text], input[type=password], input[type=search] { width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); font: inherit; }
+.pick { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; }
+.dirs { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 2px; max-height: 250px; overflow: auto; margin: 10px 0 18px; padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.dirs button { text-align: left; padding: 7px 9px; border: 0; border-radius: 6px; background: none; color: var(--text); font: inherit; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dirs button:hover { background: var(--soft); }
+.roots li { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.roots { list-style: none; padding: 0; margin: 0 0 18px; } .roots span { flex: 1; }
+.bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; position: sticky; top: -32px; background: var(--bg); padding: 12px 0; z-index: 1; }
+.bar input { flex: 1; min-width: 200px; width: auto; }
+details { border-bottom: 1px solid var(--line); } summary { display: flex; gap: 10px; align-items: center; padding: 11px 0; cursor: pointer; font-weight: 600; }
+summary .n { margin-left: auto; color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; } summary input { margin: 0; }
+.sk { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 0 8px; padding: 7px 0 7px 28px; } .sk p { margin: 0; color: var(--muted); font-size: 14.5px; } .sk label { cursor: pointer; }
+dl { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 10px 16px; margin: 0; } dt { color: var(--muted); } dd { margin: 0; overflow-wrap: anywhere; }
+ol.steps { padding-left: 22px; } ol.steps li { padding: 4px 0; }
+@media (max-width: 760px) { .app { display: block; } nav { border: 0; padding: 14px 18px 0; } nav h1 { margin: 0 0 6px; } nav button { display: none; } nav button[aria-current] { display: block; } main { height: calc(100vh - 100px); } .page { padding: 18px; } footer { padding: 12px 18px; } .pick { grid-template-columns: 1fr 1fr; } .pick input { grid-column: 1 / -1; } dl { grid-template-columns: 1fr; gap: 2px; } dd { margin-bottom: 10px; } }
+.look { display: flex; gap: 6px; margin: 0 0 18px; } .look button { width: auto; border: 1px solid var(--line); padding: 5px 12px; font-size: 14.5px; }
+@media (max-width: 760px) { .look button { display: block !important; } }
+</style>
+<script>
+{ const r = document.documentElement; let t = ''; try { t = localStorage.getItem('launcher.ui-theme') || ''; } catch (e) { /* first visit */ }
+  r.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }
+</script>
+<script src="/en.js"></script>
+<script src="/i18n.js"></script>
+</head>
+<body>
+<div class="app">
+  <nav aria-label="ขั้นตอน"><h1>ติดตั้ง Launcher</h1><div class="look"><button id="langBtn" title="Switch language / เปลี่ยนภาษา"><b>EN</b></button><button id="themeBtn" title="สลับธีมมืด / สว่าง"></button></div><div id="nav"></div></nav>
+  <main>
+    <div class="page" id="page" tabindex="-1"><p class="lead">กำลังตรวจเครื่อง…</p></div>
+    <footer><span id="msg" role="alert"></span><button class="btn" id="back">ย้อนกลับ</button><button class="btn main" id="next">ถัดไป</button></footer>
+  </main>
+</div>
+<script>
+{ const r = document.documentElement, b = document.getElementById('themeBtn'), name = () => { b.textContent = r.dataset.theme === 'light' ? 'ธีมมืด' : 'ธีมสว่าง'; };
+  b.onclick = () => { r.dataset.theme = r.dataset.theme === 'light' ? 'dark' : 'light'; try { localStorage.setItem('launcher.ui-theme', r.dataset.theme); } catch (e) { /* ignore */ } name(); }; name(); }
+const KEY = new URLSearchParams(location.search).get('key') || sessionStorage.getItem('key') || '';
+sessionStorage.setItem('key', KEY);                         // this tab only: the language button and F5 load the page again
+history.replaceState(null, '', location.pathname);          // the one-time key does not stay in the address bar
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const api = async (path, body) => {
+  const r = await fetch(path, { method: body ? 'POST' : 'GET', headers: { 'X-Key': KEY }, body: body ? JSON.stringify(body) : undefined });
+  return r.json();
+};
+const PAGES = [['ตรวจเครื่อง', pCheck], ['โฟลเดอร์ติดตั้ง', pHome], ['โฟลเดอร์โปรเจกต์', pRoots], ['ตัวเลือก', pParts], ['คำสั่ง x', pCommands], ['Skill', pSkills], ['การลบ', pDelete], ['สรุป', pSum]];
+let at = 0, D, M, A = { home: '', roots: [], components: new Set(), commands: new Set(), skills: new Set(), guard: true, word: '', word2: '' }, had = false, busy = false;
+
+function defaults(prev) {
+  had = !!(prev && prev.components);
+  A.components = new Set(had ? prev.components : M.components.filter(c => c.need || c.on).map(c => c.id));
+  A.commands = new Set(had ? prev.commands : M.commands.map(c => c.id));
+  A.skills = new Set(had ? prev.skills : M.groups.filter(g => ['coding', 'design', 'data', 'document'].includes(g.id)).flatMap(g => g.skills.map(s => s.id)));
+  A.guard = had ? prev.guard : true;
+  if (had) A.roots = [...prev.roots];
+}
+const answers = () => ({ home: A.home, roots: A.roots, components: [...A.components], commands: [...A.commands], skills: [...A.skills], guard: A.guard, word: A.word });
+
+function show(i) {
+  at = i; $('msg').textContent = '';
+  $('nav').replaceChildren(...PAGES.map(([name], n) => { const b = el('button', '', (n + 1) + '. ' + name); if (n === at) b.setAttribute('aria-current', 'step'); b.disabled = busy || n > at; b.onclick = () => show(n); return b; }));
+  $('page').replaceChildren(...PAGES[i][1]());
+  $('page').scrollTop = 0; $('page').focus({ preventScroll: true });
+  $('back').disabled = i === 0; $('next').disabled = false; $('next').textContent = i === PAGES.length - 1 ? (had ? 'ปรับการติดตั้ง' : 'ติดตั้ง') : 'ถัดไป';
+}
+const head = (t, l) => [el('h2', '', t), el('p', 'lead', l)];
+
+function tick(id, name, desc, on, change, o = {}) {
+  const r = el('div', 'row' + (o.child ? ' child' : '')), c = el('input'), t = el('div'), l = el('label', '', name);
+  c.type = 'checkbox'; c.id = 'c-' + id; l.htmlFor = c.id; c.checked = on; c.disabled = !!o.locked; c.onchange = () => change(c.checked);
+  t.append(l, el('p', '', desc)); r.append(c, t, el('span', 'tag', o.tag || '')); return r;
+}
+
+function pCheck() {
+  const out = head('ตรวจเครื่องก่อนติดตั้ง', 'สิ่งที่ยังไม่มีให้ลงตามคำสั่งด้านขวาใน PowerShell แล้วกดตรวจอีกครั้ง');
+  for (const c of D.checks) {
+    const r = el('div', 'row'), t = el('div'), right = el('div');
+    r.append(el('span', c.found ? 'ok' : c.need ? 'bad' : 'warn', c.found ? '✓' : c.need ? '✗' : '–'));
+    t.append(el('b', '', c.name + (c.need ? '' : ' (ไม่บังคับ)')), el('p', '', c.why));
+    right.append(c.found ? el('span', 'ok', c.found) : el('code', '', c.how)); r.append(t, right); out.push(r);
+  }
+  const again = el('button', 'btn small', 'ตรวจอีกครั้ง'); again.style.marginTop = '16px';
+  again.onclick = async () => { again.disabled = true; again.textContent = 'กำลังตรวจ…'; D.checks = (await api('/api/start')).checks; show(0); };
+  out.push(again); return out;
+}
+
+function picker(value, label, use, usePick) {
+  const box = el('div'), line = el('div', 'pick'), inp = el('input'), go = el('button', 'btn', 'ดูโฟลเดอร์'), add = el('button', 'btn', label), dirs = el('div', 'dirs');
+  inp.type = 'text'; inp.value = value; inp.spellcheck = false; inp.setAttribute('aria-label', 'ที่อยู่โฟลเดอร์'); inp.placeholder = 'เช่น D:\\Work';
+  const load = async p => {
+    const r = await api('/api/browse?path=' + encodeURIComponent(p));
+    if (!r.ok) { $('msg').textContent = r.error; return; }
+    $('msg').textContent = ''; if (r.path) { inp.value = r.path; if (usePick) use(r.path); }
+    const b = (t, to) => { const x = el('button', '', t); x.onclick = () => load(to); return x; };
+    dirs.replaceChildren(...(r.up === null ? [] : [b('↑ ขึ้นหนึ่งชั้น', r.up)]), ...r.dirs.map(d => b('📁 ' + d, r.path ? r.path.replace(/\\$/, '') + '\\' + d : d)));
+  };
+  go.onclick = () => load(inp.value.trim()); add.onclick = () => use(inp.value.trim(), true);
+  if (usePick) inp.oninput = () => use(inp.value.trim());
+  line.append(inp, go, ...(usePick ? [] : [add])); box.append(line, dirs); load(''); return box;
+}
+
+function pHome() {
+  const out = head('ติดตั้งไว้ที่ไหน', 'ทุกอย่างอยู่ในโฟลเดอร์นี้ที่เดียว ใช้โฟลเดอร์ว่าง หรือพิมพ์ชื่อโฟลเดอร์ใหม่ ระบบจะสร้างให้');
+  if (D.fixed) return [...out, el('p', '', 'กำลังปรับการติดตั้งที่ '), el('code', '', A.home)];
+  return [...out, picker(A.home, '', v => { A.home = v; }, true), el('p', 'lead', 'เคยติดตั้งแล้ว: เลือกโฟลเดอร์เดิมเพื่อปรับตัวเลือก ของที่คุณเพิ่มเองจะอยู่ครบ')];
+}
+
+function pRoots() {
+  const list = el('ul', 'roots');
+  const draw = () => list.replaceChildren(...(A.roots.length ? A.roots.map((p, i) => {
+    const li = el('li'), x = el('button', 'btn small', 'เอาออก'); li.append(el('span', '', p), ...(i ? [] : [el('b', 'tag', had ? '' : 'โฟลเดอร์หลัก')]), x);
+    x.onclick = () => { A.roots.splice(i, 1); draw(); }; return li;
+  }) : [el('li', 'warn', 'ยังไม่ได้เลือก')]));
+  draw();
+  const add = async p => {
+    if (!p) return;
+    const m = await api('/api/mkdir', { path: p });
+    if (!m.ok) { $('msg').textContent = m.error; return; }
+    const same = p => p.toLowerCase().replace(/\//g, '\\').replace(/\\+$/, '');          // an earlier install wrote its paths with /
+    if (!A.roots.some(x => same(x) === same(m.path))) A.roots.push(m.path);
+    $('msg').textContent = ''; draw();
+  };
+  return [...head('โปรแกรมของคุณอยู่ที่ไหน', 'เลือกได้หลายโฟลเดอร์ โปรแกรมใหม่สร้างในโฟลเดอร์หลัก เปลี่ยนทีหลังได้ที่ปุ่ม โฟลเดอร์โปรเจกต์ ใน Launcher'), list, picker('', 'เพิ่มโฟลเดอร์นี้', add, false)];
+}
+
+function pParts() {
+  const out = head('เลือกสิ่งที่จะติดตั้ง', 'รายการที่ต้องมีถูกเลือกไว้ให้แล้วและปิดไม่ได้');
+  for (const c of M.components) {
+    const locked = c.need || (c.parent && !A.components.has(c.parent));
+    out.push(tick(c.id, c.name, c.desc, A.components.has(c.id), v => {
+      if (v) A.components.add(c.id); else { A.components.delete(c.id); M.components.filter(x => x.parent === c.id).forEach(x => A.components.delete(x.id)); }
+      const top = $('page').scrollTop; $('page').replaceChildren(...pParts()); $('page').scrollTop = top; $('c-' + c.id).focus();
+    }, { locked, child: !!c.parent, tag: c.need ? 'ต้องมี' : '' }));
+  }
+  return out;
+}
+
+function pCommands() {
+  const tied = {}; M.components.forEach(c => (c.commands || []).forEach(x => { tied[x] = c; }));
+  const out = head('คำสั่ง x', 'พิมพ์ใน claude เช่น /xpcb คำสั่งที่มากับตัวเลือกในหน้าก่อนจะตามตัวเลือกนั้น');
+  for (const c of M.commands) {
+    const t = tied[c.id];
+    out.push(tick('x-' + c.id, '/' + c.id, c.desc, t ? A.components.has(t.id) : A.commands.has(c.id), v => v ? A.commands.add(c.id) : A.commands.delete(c.id),
+      { locked: !!t, tag: t ? 'มากับ ' + t.name : '' }));
+  }
+  return out;
+}
+
+function pSkills() {
+  const all = M.groups.flatMap(g => g.skills), bar = el('div', 'bar'), q = el('input'), total = el('b'), box = el('div'); q.type = 'search'; q.placeholder = 'ค้นหา skill'; q.setAttribute('aria-label', 'ค้นหา skill');
+  const boxes = [];
+  const sync = () => { total.textContent = A.skills.size + ' / ' + all.length; boxes.forEach(f => f()); };
+  const setAll = on => { all.forEach(s => on ? A.skills.add(s.id) : A.skills.delete(s.id)); sync(); };
+  const mk = (t, f) => { const b = el('button', 'btn small', t); b.onclick = f; return b; };
+  bar.append(q, mk('เลือกทั้งหมด', () => setAll(true)), mk('ไม่เลือกเลย', () => setAll(false)), total);
+  const rows = [];
+  for (const g of M.groups) {
+    const d = el('details'), s = el('summary'), c = el('input'), n = el('span', 'n'), body = el('div'); c.type = 'checkbox'; c.setAttribute('aria-label', 'ทั้งกลุ่ม ' + g.name);
+    c.onclick = e => e.stopPropagation(); c.onchange = () => { g.skills.forEach(k => c.checked ? A.skills.add(k.id) : A.skills.delete(k.id)); sync(); };
+    s.append(c, el('span', '', g.name), n); d.append(s, body); box.append(d);
+    boxes.push(() => { const k = g.skills.filter(x => A.skills.has(x.id)).length; c.checked = k === g.skills.length; c.indeterminate = k > 0 && !c.checked; n.textContent = k + ' / ' + g.skills.length; });
+    for (const k of g.skills) {
+      const r = el('div', 'sk'), i = el('input'), t = el('div'), l = el('label', '', k.id); i.type = 'checkbox'; i.id = 's-' + k.id; l.htmlFor = i.id; i.onchange = () => { i.checked ? A.skills.add(k.id) : A.skills.delete(k.id); sync(); };
+      t.append(l, el('p', '', (k.th.length ? k.th.slice(0, 4).join(' · ') + ' — ' : '') + k.desc)); r.append(i, t); body.append(r);
+      boxes.push(() => { i.checked = A.skills.has(k.id); });
+      rows.push([r, d, (k.id + ' ' + k.desc + ' ' + k.th.join(' ') + ' ' + k.en.join(' ') + ' ' + g.name + ' ' + k.sub).toLowerCase()]);
+    }
+  }
+  q.oninput = () => { const w = q.value.toLowerCase().split(/\s+/).filter(Boolean), open = new Set(); for (const [r, d, t] of rows) { const ok = w.every(x => t.includes(x)); r.hidden = !ok; if (ok) open.add(d); } box.querySelectorAll('details').forEach(d => { d.hidden = !open.has(d); d.open = !!w.length && open.has(d); }); };
+  sync();
+  return [...head('เลือก skill', 'ติ๊กที่ชื่อกลุ่มเพื่อเลือกทั้งกลุ่ม หรือเปิดกลุ่มเพื่อเลือกทีละตัว claude จะหยิบมาใช้เฉพาะตอนที่งานต้องการ จำนวนจึงไม่ทำให้ช้าลง'), bar, box];
+}
+
+function pDelete() {
+  const out = head('การลบข้อมูล', 'กันไม่ให้ claude ลบไฟล์ ฐานข้อมูล หรือประวัติ git โดยที่คุณไม่ได้ยืนยัน'), form = el('div');
+  out.push(tick('guard', 'เปิดตัวกันลบ', 'คำสั่งที่ลบข้อมูลจะถูกหยุด เว้นแต่ข้อความล่าสุดของคุณมีคำยืนยันที่คุณตั้งเอง (แนะนำ)', A.guard, v => { A.guard = v; form.hidden = !v; }));
+  form.hidden = !A.guard; form.style.marginTop = '18px';
+  const box = (label, key) => { const l = el('label', '', label), i = el('input'); i.type = 'text'; i.style.webkitTextSecurity = 'disc'; i.autocomplete = 'off'; i.spellcheck = false; i.value = A[key]; i.oninput = () => { A[key] = i.value; }; l.style.display = 'block'; l.style.margin = '12px 0'; l.append(i); return l; };
+  form.append(box(had && D.previous && D.previous.guard ? 'คำยืนยันใหม่ (เว้นว่าง = ใช้คำเดิม)' : 'คำยืนยันการลบ อย่างน้อย 4 ตัวอักษร', 'word'), box('พิมพ์อีกครั้ง', 'word2'),
+    el('p', 'lead', 'เลือกคำที่ไม่พิมพ์โดยบังเอิญ โปรแกรมเก็บเฉพาะรหัสที่ย้อนกลับเป็นคำไม่ได้ ถ้าลืมให้เปิดหน้านี้แล้วตั้งใหม่ ตัวกันนี้ช่วยกันพลาด แต่ไม่เห็นการลบที่ซ่อนอยู่ในไฟล์สคริปต์ จึงควรสำรองข้อมูลด้วย'));
+  out.push(form); return out;
+}
+
+function pSum() {
+  const dl = el('dl'), add = (a, b) => dl.append(el('dt', '', a), el('dd', '', b));
+  add('ติดตั้งที่', A.home); add('โฟลเดอร์โปรเจกต์', A.roots.join('  ·  ') || '—');
+  add('ตัวเลือก', M.components.filter(c => A.components.has(c.id)).map(c => c.name).join(', '));
+  const tied = {}; M.components.forEach(c => (c.commands || []).forEach(x => { tied[x] = c.id; }));
+  add('คำสั่ง x', M.commands.filter(c => tied[c.id] ? A.components.has(tied[c.id]) : A.commands.has(c.id)).map(c => '/' + c.id).join('  ') || '—');
+  add('Skill', A.skills.size + ' ตัว'); add('ตัวกันลบ', A.guard ? 'เปิดใช้งาน' : 'ปิดไว้');
+  return [...head(had ? 'ตรวจก่อนปรับการติดตั้ง' : 'ตรวจก่อนติดตั้ง', 'ไฟล์ .claude เดิมในเครื่องไม่ถูกแก้ skill และคำสั่งชุดนี้ใช้เฉพาะ claude ที่เปิดจาก Launcher'), dl];
+}
+
+async function run() {
+  const p = answers(); busy = true; show(at); $('next').disabled = $('back').disabled = true;
+  const r = await api('/api/install', p);
+  if (!r.ok) { busy = false; show(at); $('msg').textContent = r.error; return; }
+  A.word = A.word2 = '';
+  const ol = el('ol', 'steps'), title = el('h2', '', 'กำลังติดตั้ง…'); $('page').replaceChildren(title, ol);
+  for (;;) {
+    await new Promise(z => setTimeout(z, 700));
+    let j; try { j = await api('/api/job'); } catch (e) { $('msg').textContent = 'ตัวติดตั้งปิดไปแล้ว เปิด setup.cmd อีกครั้ง'; return; }
+    ol.replaceChildren(...j.steps.map(s => el('li', '', s)));
+    if (!j.done) continue;
+    busy = false;
+    if (!j.good) { title.textContent = 'ติดตั้งไม่สำเร็จ'; $('msg').textContent = j.error; $('back').disabled = false; $('next').disabled = false; $('next').textContent = 'ลองอีกครั้ง'; return; }
+    title.textContent = had ? 'ปรับการติดตั้งแล้ว' : 'ติดตั้งเสร็จแล้ว';
+    $('page').append(el('p', 'lead', had ? 'ถ้า Launcher เปิดอยู่ ให้กดปุ่ม Restart ส่วน tab ที่เปิดค้างไว้จะใช้ตัวเลือกใหม่เมื่อเปิดใหม่' : 'ทำครั้งเดียว: เปิด PowerShell แล้ววางคำสั่งนี้ login ถ้ายังไม่เคย แล้วกด Yes ให้โฟลเดอร์ kit จากนั้นทุก tab จะไม่ถามเรื่องโฟลเดอร์นี้อีก'));
+    if (!had) $('page').append(el('code', 'once', 'cd "' + A.home + '\\kit"; pwsh -ExecutionPolicy Bypass -File claude.ps1'));
+    $('next').hidden = $('back').hidden = true;
+    const o = el('button', 'btn main', 'เปิด Launcher'); o.onclick = async () => { o.disabled = true; o.textContent = 'กำลังเปิด…'; await api('/api/open', {}); };
+    $('page').append(o); return;
+  }
+}
+
+$('back').onclick = () => show(at - 1);
+$('next').onclick = async () => {
+  if (at === 0 && D.checks.some(c => c.need && !c.found)) { $('msg').textContent = 'ลงสิ่งที่ต้องมีให้ครบก่อน แล้วกดตรวจอีกครั้ง'; return; }
+  if (at === 1) {
+    if (!A.home) { $('msg').textContent = 'เลือกโฟลเดอร์ติดตั้งก่อน'; return; }
+    if (!D.fixed) { D.previous = (await api('/api/previous?home=' + encodeURIComponent(A.home))).previous; const now = !!D.previous.components; if (now || had) defaults(D.previous); }
+  }
+  if (at === 2 && !A.roots.length) { $('msg').textContent = 'เลือกโฟลเดอร์โปรเจกต์อย่างน้อย 1 ที่'; return; }
+  if (at === 6 && A.guard && A.word !== A.word2) { $('msg').textContent = 'คำยืนยันสองช่องไม่ตรงกัน'; return; }
+  if (at === 6) { const r = await api('/api/check', answers()); if (r.problem) { $('msg').textContent = r.problem; return; } }
+  if (at === PAGES.length - 1) return run();
+  show(at + 1);
+};
+(async () => { D = await api('/api/start'); if (!D.ok) { $('page').textContent = 'เปิดหน้านี้จาก setup.cmd'; return; } M = D.manifest; A.home = D.home; defaults(D.previous); show(0); })();
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+docs/logs/
+__pycache__/
+launcher.config.json
+.env

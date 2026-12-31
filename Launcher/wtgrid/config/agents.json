@@ -1,0 +1,24 @@
+{
+  "pwsh": {
+    "label": "PowerShell",
+    "file": "pwsh.exe",
+    "args": [
+      "-NoLogo"
+    ]
+  },
+  "claude": {
+    "label": "Claude Code",
+    "file": "pwsh.exe",
+    "args": [
+      "-NoLogo",
+      "-Command",
+      "& '{{HOME}}\\kit\\claude.ps1'"
+    ],
+    "hints": [
+      ".claude",
+      "CLAUDE.md"
+    ],
+    "countsThaiMarksAsColumns": true,
+    "transcript": true
+  }
+}

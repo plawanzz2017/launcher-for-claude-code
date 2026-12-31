@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Launcher manual</title>
+<style>
+:root { color-scheme: light dark; --bg: #fbfcfb; --text: #17211b; --muted: #57635b; --line: #dbe3dd; --soft: #eef4f0; --green: #0d7a3e; --warn: #8a5200; --warnbg: #fdf3e1; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0d1210; --text: #e6ece8; --muted: #9aa8a0; --line: #26312b; --soft: #151d19; --green: #45d68a; --warn: #f0b95c; --warnbg: #241c0f; } }
+* { box-sizing: border-box; }
+body { margin: 0; font: 17px/1.75 "Leelawadee UI", "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); }
+.wrap { display: grid; grid-template-columns: 250px minmax(0, 780px); gap: 56px; max-width: 1160px; margin: 0 auto; padding: 40px 24px 100px; }
+nav { position: sticky; top: 24px; align-self: start; max-height: calc(100vh - 48px); overflow: auto; font-size: 15px; }
+nav b { display: block; margin: 0 0 6px; } nav a { display: block; padding: 4px 0; color: var(--muted); text-decoration: none; } nav a:hover { color: var(--green); }
+nav b + a { margin-top: 0; } nav b:not(:first-child) { margin-top: 20px; }
+h1 { font-size: 34px; line-height: 1.3; margin: 0 0 8px; } h2 { font-size: 25px; line-height: 1.4; margin: 64px 0 12px; scroll-margin-top: 20px; } h3 { font-size: 19px; margin: 32px 0 6px; }
+p { margin: 0 0 14px; } .lead { color: var(--muted); font-size: 18px; } li { margin: 5px 0; } ol, ul { padding-left: 26px; }
+a { color: var(--green); } code { font: 14.5px/1.5 "Cascadia Mono", Consolas, monospace; background: var(--soft); padding: 2px 6px; border-radius: 4px; overflow-wrap: anywhere; }
+table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 16px; } th, td { text-align: left; vertical-align: top; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); } th { font-weight: 600; color: var(--muted); }
+figure { margin: 22px 0; } figure img, video { display: block; width: 100%; border: 1px solid var(--line); border-radius: 6px; } figcaption { color: var(--muted); font-size: 15px; margin-top: 6px; }
+.note { background: var(--warnbg); color: var(--warn); padding: 12px 16px; border-radius: 6px; margin: 16px 0; }
+details { border-bottom: 1px solid var(--line); padding: 12px 0; } summary { cursor: pointer; font-weight: 600; } details p, details ol, details ul { margin-top: 10px; }
+@media (max-width: 860px) { .wrap { display: block; padding: 24px 18px 80px; } nav { position: static; max-height: none; margin-bottom: 32px; } .scroll { overflow-x: auto; } }
+@media print { nav, video { display: none; } .wrap { display: block; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav aria-label="Contents">
+  <b>Install</b>
+  <a href="#before">What you need</a><a href="#install">Install, page by page</a><a href="#first">First start</a>
+  <b>Use</b>
+  <a href="#screen">The main screen</a><a href="#run">Start, stop, logs</a><a href="#new">Create a program</a><a href="#claude">Talk to Claude</a><a href="#ask">Answer Claude's questions</a><a href="#x">x commands</a><a href="#jobpick">Kind of work</a><a href="#long">Long runs</a><a href="#flow">The Flow page</a><a href="#results">Measured results</a><a href="#usage">Command usage</a><a href="#skill">Skills and editing them</a><a href="#checklist">Checklist</a>
+  <b>Look after it</b>
+  <a href="#folders">Project folders</a><a href="#delete">Deleting files</a><a href="#change">Change, update, remove</a><a href="#trouble">Troubleshooting</a><a href="#safe">Safety and licence</a>
+</nav>
+<main>
+<p><a href="../manual.html" lang="th">ภาษาไทย</a></p>
+<h1>Launcher manual</h1>
+<p class="lead">One page on your own PC for all your programs: start and stop them, read their logs, and use Claude Code in tabs</p>
+<figure><video controls preload="none" poster="2-start.jpg" src="2-start.mp4"></video><figcaption>A tour of the screen. More videos are in the sections below and behind the "How to use" button</figcaption></figure>
+
+<h2 id="before">What you need</h2>
+<p>Windows 10 or 11. The installer checks everything on its first page. If something is missing, open PowerShell and paste the command from this table</p>
+<div class="scroll"><table>
+<tr><th>Program</th><th>What it is for</th><th>Install command</th></tr>
+<tr><td>Python 3.10 or later</td><td>Launcher is written in Python</td><td><code>winget install --source winget Python.Python.3.12</code></td></tr>
+<tr><td>PowerShell 7</td><td>Starts and stops programs</td><td><code>winget install --source winget Microsoft.PowerShell</code></td></tr>
+<tr><td>Claude Code</td><td>The coding assistant in the tabs. You need your own Claude account</td><td><code>irm https://claude.ai/install.ps1 | iex</code></td></tr>
+<tr><td>Git (optional)</td><td>Keeps the history of your programs</td><td><code>winget install --source winget Git.Git</code></td></tr>
+<tr><td>Windows Terminal (optional)</td><td>Only for the <code>/wtgrid</code> command</td><td><code>winget install --source winget Microsoft.WindowsTerminal</code></td></tr>
+</table></div>
+<p>No need to sign in yet: the last page of the installer shows one command to run once</p>
+
+<h2 id="install">Install, page by page</h2>
+<figure><video controls preload="none" poster="1-install.jpg" src="1-install.mp4"></video></figure>
+<ol>
+<li><b>Unzip the file</b> anywhere and double-click <code>setup.cmd</code>. The installer opens in your browser. Keep the black window open until it is done<br>If Windows says the publisher is unknown, press <b>Run</b>. If this PC has no Python, the black window offers to install it: press <code>Y</code></li>
+<li><b>Check PC.</b> Every required item needs a tick. After installing something, press "Check again"</li>
+<li><b>Install folder</b>, e.g. <code>D:\Launcher</code>. The whole program stays in it</li>
+<li><b>Project folders</b> that hold your work, e.g. <code>D:\Work</code>. You can add several</li>
+<li><b>Options.</b> Tick what you want. Items marked "Required" stay on</li>
+<li><b>x commands</b> and <b>Skills.</b> Choose whole groups or search for single ones. Not sure? Keep what is ticked</li>
+<li><b>Deletion.</b> Set your own confirmation word. See <a href="#delete">Deleting files</a></li>
+<li><b>Summary.</b> Check it and press Install. It takes a few minutes and needs the internet</li>
+</ol>
+<div class="note">If Windows says "Windows protected your PC", that is because the file is not signed by a registered publisher. Make sure you got it from someone you know, then press More info › Run anyway</div>
+
+<h2 id="first">First start</h2>
+<p>Press Start, type <code>Launcher</code> and press Enter. The page opens in your browser. Without the shortcut, double-click <code>Launcher\docs\open.vbs</code> in the install folder</p>
+<p>You can close the browser: programs and Claude tabs keep running. Open the page again and everything is where you left it</p>
+
+<h2 id="screen">The main screen</h2>
+<figure><img src="img-main.jpg" alt="Launcher's first page with the list of programs"></figure>
+<ul>
+<li><b>Top bar:</b> all the commands. On the right: How to use, language (<b>EN</b> / ไทย), dark or light theme, text size and rescan</li>
+<li><b>Next row:</b> search box and status filters</li>
+<li><b>Middle:</b> one row per program. A green dot means running. Click a column header to sort</li>
+<li><b>Bottom bar:</b> the open Claude tabs. Press "All" to return to the list</li>
+</ul>
+<p>The numbers at the top once Claude is open: <b>5h</b> and <b>wk</b> are how much of your Claude quota is used in the 5-hour and weekly period. After them come CPU, RAM and disk space</p>
+
+<h2 id="run">Start, stop, logs</h2>
+<ol>
+<li>Press <b>Start</b> in the program's row and wait for the green dot</li>
+<li>Press <b>Open</b> to see the program's web page</li>
+<li>Press <b>Stop</b> when you are done</li>
+</ol>
+<p>The icons at the end of a row, left to right: open Terminal, open Claude in its own window, open the folder, read the log, send to GitHub</p>
+<p>A program is listed when it is in a project folder and has a <code>docs\start.ps1</code> file. For a program you already have, open Claude in its folder and say "create start/stop scripts for this program"</p>
+
+<h2 id="new">Create a program</h2>
+<figure><video controls preload="none" poster="3-new.jpg" src="3-new.mp4"></video></figure>
+<p>Press <b>New program</b> in the top bar. Fill in the name, origin, start mode and platform, then press Create. You get a folder, port numbers that do not clash with other programs, start/stop scripts and a checklist</p>
+<table>
+<tr><th>Start mode</th><th>Good for</th></tr>
+<tr><td>Talk first → design</td><td>You are not sure yet what it should be</td></tr>
+<tr><td>Mockup first</td><td>You want to see it before it is built</td></tr>
+<tr><td>Straight to dev</td><td>Small or already clear work</td></tr>
+</table>
+
+<h2 id="claude">Talk to Claude</h2>
+<figure><video controls preload="none" poster="4-claude.jpg" src="4-claude.mp4"></video></figure>
+<ol>
+<li>Tick the box in front of a program and press <b>Open web tab</b> at the bottom right. You can tick several</li>
+<li>The first time in each folder, Claude asks whether you trust it. If it is your work, press <b>Yes, I trust this folder</b></li>
+<li>If it then asks to add the <code>kit</code> folder, press <b>Yes, add it</b>. That folder holds Launcher's skills and commands. The answer counts for that tab only. To answer once for good, open PowerShell in the installed <code>kit</code> folder, type <code>pwsh -ExecutionPolicy Bypass -File claude.ps1</code> and answer Yes</li>
+<li>Type what you want. <b>Enter</b> sends, <b>Shift+Enter</b> starts a new line</li>
+<li>Attach pictures with <b>Ctrl+V</b>, by dropping files, or with the Image / File buttons</li>
+</ol>
+<p>The label above the box shows the state: working, waiting for your answer, or ready. The <b>Terminal</b> button shows Claude's real screen</p>
+<p>When the conversation gets too long, Claude Code summarises it and goes on by itself. To start a new one yourself, type <code>/handoff</code> first so that a summary is written down, then <code>/clear</code></p>
+<p>Close a tab by pressing × twice. Claude and the work started from that tab stop too</p>
+
+<h2 id="ask">Answer Claude's questions</h2>
+<figure><img src="img-ask.jpg" alt="Claude's question box with choices"></figure>
+<ol>
+<li>Choose an answer for each question. To add a comment, type it in the note box <b>before</b> choosing</li>
+<li>When all are answered, press <b>✔ Send answers</b>. Until then Claude has not received them</li>
+</ol>
+<p>Now and then Claude Code opens a box of its own, such as <i>Teach auto mode about your environment?</i> Choosing <b>Not now</b> is fine. While such a box is open your text is not sent: it stays in the typing box, ready to send once you have chosen</p>
+<p>If the box does not match Claude's screen, nothing is sent and the Terminal view opens so you can answer there</p>
+
+<h2 id="x">x commands</h2>
+<figure><video controls preload="none" poster="5-commands.jpg" src="5-commands.mp4"></video></figure>
+<p>Type them in the message box of a tab. Which ones you have depends on what you chose when installing</p>
+<div class="scroll"><table>
+<tr><th>Command</th><th>What it does</th></tr>
+<tr><td><code>/xpcb</code></td><td>Shows Claude the picture you just copied. You can add a question after it</td></tr>
+<tr><td><code>/xtcb</code></td><td>Lets Claude read a long text you copied</td></tr>
+<tr><td><code>/xshot 2</code></td><td>Shows Claude your last 2 screenshots</td></tr>
+<tr><td><code>/xsuperagent &lt;work&gt;</code></td><td>One Claude does the whole job: first a goal that can be measured, at the end a reviewer. <a href="#super">More</a></td></tr>
+<tr><td><code>/xprojectmanager &lt;work&gt;</code></td><td>Calls the programming team lead, who gives work to agents that design, code, review, debug, test and check security. For work with several steps. Uses more tokens than usual</td></tr>
+<tr><td><code>/xresearch &lt;topic&gt;</code></td><td>Studies a topic from several sources and writes a document in <code>docs\research</code>. Does not change the program</td></tr>
+<tr><td><code>/xautohandoff</code></td><td>Works through the checklist to the end. Questions are noted for you to answer later</td></tr>
+<tr><td><code>/xstophandoff</code></td><td>Leaves continuous work mode</td></tr>
+<tr><td><code>/xq2one &lt;question&gt;</code></td><td>A short answer to this question only, no further work</td></tr>
+<tr><td><code>/handoff</code></td><td>Saves a summary in <code>PROGRESS.md</code> so the next session can continue. Use before <code>/clear</code></td></tr>
+<tr><td><code>/xhandoff</code></td><td>Like handoff, and also saves the conversation as a file</td></tr>
+<tr><td><code>/sk &lt;topic&gt;</code></td><td>Finds and uses a skill</td></tr>
+<tr><td><code>/xtoken</code></td><td>Shows the tokens used</td></tr>
+<tr><td><code>/wtgrid</code></td><td>Opens several Windows Terminal panes</td></tr>
+<tr><td><code>/xedit</code></td><td>Adds, changes or removes x commands</td></tr>
+</table></div>
+
+<h3 id="jobpick">Choose the kind of work with the 🧭 button</h3>
+<p>No need to remember commands. Press <b>🧭 Kind of work</b> above the message box, choose programming or research, then the choices below it. The command appears in the message box. Type the work after it and press Enter. What is already chosen is the recommended way.</p>
+<div class="scroll"><table>
+<tr><th>Work</th><th>Way</th><th>Good for</th></tr>
+<tr><td rowspan="2">Programming</td><td>One worker, checked at the end (recommended)</td><td>Work with a clear result that is done in one go</td></tr>
+<tr><td>Programming team</td><td>Programs that others use, files from others, or money, access rights and databases. One stage only is possible, such as finding the cause of a bug or a code review</td></tr>
+<tr><td rowspan="2">Research</td><td>Research team, quick (recommended)</td><td>An answer to pass on, or one that must be traced to its page. Normal and deep can be chosen</td></tr>
+<tr><td>Ask Claude directly</td><td>An answer for yourself today</td></tr>
+</table></div>
+<p>A command that is not installed is not shown. The figures of each way are in <a href="#results">Measured results</a>.</p>
+
+<h3 id="super">One worker, checked: <code>/xsuperagent</code></h3>
+<p>One Claude does the whole job, but first it names a goal that can be measured. For risky steps it asks four advisers (goal, business, systems, knowledge) before it acts, and a reviewer reads the work at the end. Ways that turned out cheap and fast are remembered for the next job.</p>
+<ul>
+<li>By default every tab already works like this: just type the work. Change it with the <b>Change options</b> button</li>
+<li>You get closer to what you want when you say what the result must be, e.g. "Make a sales report page. It must filter by month and the total must match this file"</li>
+<li><code>/xsuperagent continue</code> goes on with unfinished work, <code>/xsuperagent off</code> switches the mode off in that tab only</li>
+</ul>
+
+<h3 id="long">Long runs, to the end</h3>
+<p>Normally Claude may stop to ask you something. When it should finish on its own, order a long run. There are two ways:</p>
+<ul>
+<li>Press <b>Super Agent</b>, <b>Programming</b> or <b>Research</b> in the top bar of the Flow page. The command appears in the input box; type the work after it and press Enter</li>
+<li>Press 🧭 and choose <b>Long run, to the end</b>, or type it yourself, e.g. <code>/xsuperagent nonstop build a sales report page</code></li>
+</ul>
+<p>If you press a button and send it without any work, Claude does the open tasks of the checklist. During a long run:</p>
+<ul>
+<li>Claude does not stop to ask. Questions are written into the checklist together with what it chose for now</li>
+<li>When the conversation gets too long it is summarised, and Claude carries on in the same way by itself</li>
+<li>Skills that Claude picks open no approval window</li>
+<li>Research always stops at the draft and waits for your approval</li>
+<li>End it with <code>/xstophandoff</code>. Otherwise the mode switches off after 24 hours</li>
+</ul>
+
+<h2 id="flow">The Flow page: who is doing what</h2>
+<figure><video controls preload="none" poster="7-flow.jpg" src="7-flow.mp4"></video></figure>
+<p>Open a web tab and press <b>Flow</b> above the right-hand side. The page refreshes itself every 4 seconds.</p>
+<table>
+<tr><th>Part</th><th>What it tells</th></tr>
+<tr><td>Top bar</td><td>The three long-run buttons, and a search for tasks, agents and questions</td></tr>
+<tr><td>Row of numbers</td><td>Progress from the checklist, work left, expected finish, open questions and errors</td></tr>
+<tr><td>Diagram</td><td>One box per agent. Blue = working, green = done, red = problem, yellow = waiting for you, grey = not used</td></tr>
+<tr><td>Super Agent / Programming / Research in the diagram</td><td>Switch between the diagrams of the three ways</td></tr>
+<tr><td>Comic with 4 panels</td><td>The newest messages between the agents. Click one to read it in full and to see older ones</td></tr>
+<tr><td>Right-hand side</td><td>Agents at work, questions that were written down, and blocked tasks</td></tr>
+<tr><td>📘 Method book and past jobs</td><td>Methods that worked for the super agent before, with real time and tokens</td></tr>
+</table>
+<p>A program in which Claude was never opened shows a grey diagram. The data is read from Claude Code's own records on your PC and kept in <code>state\live</code> of the install folder. Nothing is sent anywhere.</p>
+
+<h2 id="results">Measured results of each way</h2>
+<p>On 31 Dec 2026 the maker of Launcher gave each way the same written order and checked the work against the same answers. What the 🧭 button has chosen for you comes from this.</p>
+<h3>Programming</h3>
+<p>All three got every figure right in every round. They differ in price and in how they stand up to odd data.</p>
+<div class="scroll"><table>
+<tr><th>Work</th><th>One worker, checked<br><code>/xsuperagent</code></th><th>Programming team<br><code>/xprojectmanager</code></th><th>Ask Claude directly</th></tr>
+<tr><td>Report page, round 1</td><td>13.1 min · 0.87 M · $3.58</td><td>21.3 min · 1.78 M · $7.45</td><td>10.4 min · 0.59 M · $2.36</td></tr>
+<tr><td>Report page, round 2</td><td>22.0 min · 0.74 M · $2.98</td><td>37.3 min · 1.48 M · $6.04</td><td>26.9 min · 0.74 M · $2.96</td></tr>
+<tr><td>Material planning program</td><td>15.8 min · 0.91 M · $3.68</td><td>28.6 min · 1.66 M · $6.75</td><td>16.1 min · 0.86 M · $3.45</td></tr>
+<tr><td>24 kinds of broken data (report page)</td><td>failed on 1 and 2</td><td>never failed</td><td>failed on 4 and 3</td></tr>
+<tr><td>Tests written (round 2 and planning program)</td><td>12 and 19</td><td>57 and 67</td><td>11 and 46</td></tr>
+</table></div>
+<ul>
+<li><b>Everyday work with a clear result:</b> <code>/xsuperagent</code>. It costs about the same as asking directly, and somebody reads the work again</li>
+<li><b>Programs others use, or files from others:</b> <code>/xprojectmanager</code>. About twice the price, but the best with odd data</li>
+</ul>
+<h3>Research</h3>
+<p>All of them recommended the same choice. The marks come from two reviewers who did not know who wrote what.</p>
+<div class="scroll"><table>
+<tr><th>Question</th><th><code>/xresearch</code> quick</th><th><code>/xresearch</code> normal</th><th>Ask Claude directly</th></tr>
+<tr><td>Plan to move old servers (out of 24)</td><td>21.5 and 22<br>7.0 min · 0.60 M · $2.61</td><td>22.5 and 23<br>23.5 min · 3.74 M · $15.66</td><td>23 and 23<br>7.5 min · 0.60 M · $2.44</td></tr>
+<tr><td>Keep data as JSON or SQLite (out of 20), first run</td><td>18.5 and 18.5<br>16.1 min · 0.78 M · $3.28</td><td>not tried</td><td>18.5 and 18<br>12.5 min · 0.35 M · $1.39</td></tr>
+<tr><td>The same question, second run</td><td>18.5 and 18<br>7.8 min · 0.60 M · $2.58</td><td>not tried</td><td>not tried</td></tr>
+</table></div>
+<ul>
+<li><b>For yourself today:</b> ask Claude directly. Same marks for the same or a lower price</li>
+<li><b>To pass on to others:</b> <code>/xresearch</code> quick. Every point leads back to its source, and somebody checks the sources again</li>
+</ul>
+<div class="note"><b>Read this with care:</b> each cell was run once, so small differences prove nothing, and the PC was busy with other work: look at tokens rather than time. Your <code>/xsuperagent</code> is the one that was measured, without the parts that only fit the maker's PC. The <code>/xprojectmanager</code> and <code>/xresearch</code> you have are lighter than the ones measured, so their figures are only a guide.</div>
+<p>"M" is million tokens of all agents together, converted to input tokens of Claude Opus 5.6. Prices are what Claude Code shows; subscribers do not pay per token.</p>
+
+
+<h2 id="usage">Command usage</h2>
+<p>The <b>Command usage</b> button in the top bar opens a summary of how often you used <code>/xsuperagent</code>, <code>/xprojectmanager</code> and <code>/xresearch</code>, with which program, and how much time and how many tokens they took. All numbers come from your own use on this PC.</p>
+<ul>
+<li>Click a table header to sort, choose a period or a program, or type to search</li>
+<li>TU is every kind of token weighted by API price, so models can be compared. It is not what you actually pay</li>
+<li>For a command used fewer than 5 times the page says that nothing can be concluded yet</li>
+<li>Claude Code removes its own old records, after 30 days by default, so older use is not on this page</li>
+</ul>
+
+<h2 id="skill">Skills</h2>
+<p>A skill is a way of doing one kind of work that Claude reads when it fits, such as making Excel files, testing a program or analysing a budget. Usually you do not have to ask. To pick one yourself: <code>/sk cash flow</code></p>
+<h3 id="skill-pick">Choose the parts before work starts</h3>
+<p>With "Ask before using a skill" ticked in the installer, a window opens before Claude uses a skill and before an x command you typed starts</p>
+<figure><img src="img-pick.jpg" alt="The window for xprojectmanager: parts on the left, text on the right"></figure>
+<ol>
+<li>Click a tick box to use a part or leave it out. The team of <code>/xprojectmanager</code> is chosen person by person</li>
+<li>Click a name and edit its text on the right, or press <b>+ Add a part</b> and <b>+ Add a member</b></li>
+<li>Press <b>Start</b> to use it this time only, or first press <b>Save as default</b> to use it every time. The old text is backed up</li>
+</ol>
+<p>With <b>Do not ask again</b> ticked, your default is used at once without a window. With no answer in 14 minutes, a command you typed starts by itself; a skill Claude asked for is refused</p>
+<h3 id="skill-edit">View and edit skills</h3>
+<figure><img src="img-skills.jpg" alt="The All skills page: names on the left, text on the right"></figure>
+<ol>
+<li>Press <b>All skills</b>. Search by name or topic, or choose a group</li>
+<li>Edit the text on the right and press <b>Save</b> or Ctrl+S</li>
+<li>Changed your mind? Press <b>Use original</b>. Every save keeps a backup in <code>state\skill-edits</code></li>
+</ol>
+<p>The <code>description</code> line matters most: Claude uses it to decide which skill to open. The <code>name</code> line cannot be changed. Your version applies to tabs opened afterwards and is kept through updates</p>
+<p>Skills are guidance, not professional advice. Have accounting, legal and health results checked by a qualified person before you use them</p>
+
+<h2 id="checklist">Checklist</h2>
+<p>If you chose this option, a program directly inside a project folder gets a <code>&lt;program&gt;_Project_Checklist.xlsx</code> file the first time Claude opens there. Claude records tasks and progress in it, and the list shows the percentage under "Tasks"</p>
+
+<h2 id="folders">Project folders</h2>
+<figure><video controls preload="none" poster="6-folders.jpg" src="6-folders.mp4"></video></figure>
+<p>Press <b>Project folders</b>. Tick a folder to show it, untick to hide it, or add another at any time. Hiding does not touch the files. New programs are created in the main folder</p>
+
+<h2 id="delete">Deleting files</h2>
+<p>With the delete guard on, Claude's commands that delete files, databases or git history are stopped unless your latest message contains the confirmation word you set. Only a code that cannot be turned back into the word is stored</p>
+<ul>
+<li>Choose a word you would not type by accident, at least 4 characters</li>
+<li>Forgot it? Run <code>setup.cmd</code> and set a new one on the "Deletion" page</li>
+</ul>
+<div class="note">The guard prevents mistakes, but it cannot see a deletion hidden inside a script file. Always keep backups of important work</div>
+
+<h2 id="change">Change, update, remove</h2>
+<ul>
+<li><b>Change options:</b> press <b>Change options</b>, or run <code>setup.cmd</code> and choose the same folder. Your earlier choices are kept. Then press <b>Restart</b></li>
+<li><b>Update:</b> unzip the new version, run its <code>setup.cmd</code> and choose the same install folder. If you changed Launcher files yourself, the new version replaces them and your copies are kept in the <code>backup</code> folder</li>
+<li><b>Remove:</b> run <code>Launcher\docs\stop.ps1</code>, then delete the install folder and the Start Menu shortcut. The work in your project folders stays</li>
+</ul>
+<p>Your existing Claude settings (<code>.claude</code>) are not changed. These skills and commands only exist in Claude opened from Launcher</p>
+
+<h2 id="trouble">Troubleshooting</h2>
+<details><summary>Launcher's page does not open</summary><ol><li>Wait 15 seconds and open it from the Start Menu again</li><li>Look in <code>Launcher\docs\logs</code>. Files ending in <code>.err.log</code> tell the reason</li><li>Run <code>setup.cmd</code> and install over the same folder</li></ol></details>
+<details><summary>Start ends with an error</summary><p>Press the log icon at the end of the row, copy the text to Claude in that program's tab, and say "make it start"</p></details>
+<details><summary>The button says "No start"</summary><p>The program has no <code>docs\start.ps1</code> yet. Open Claude in its folder and ask for start/stop scripts</p></details>
+<details><summary>Claude does not answer</summary><p>Press <b>Terminal</b> to see the real screen. A question may be open, or the quota may be used up. If it asks you to sign in, type <code>/login</code> there</p></details>
+<details><summary>Answers are not sent</summary><p>Do not press the numbers again and again. Press <b>Terminal</b> and answer on Claude's own screen</p></details>
+<details><summary>Skills were added or removed but nothing changed</summary><p>Press Restart once. Open tabs close and come back by themselves</p></details>
+
+<h2 id="safe">Safety and licence</h2>
+<ul>
+<li>Launcher can only be opened from this PC and has no sign-in page. Do not make it reachable from other machines</li>
+<li>What you type in a tab goes to Claude under your account. Do not enter passwords or secrets</li>
+<li>You may use and change it, but not for commercial purposes: PolyForm Noncommercial 1.0.0, see <code>LICENSE.md</code></li>
+</ul>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="th" data-lang="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launcher</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>&#128640;</text></svg>">
+<script src="/nopinch.js"></script>
+<link rel="stylesheet" href="/vendor/xterm.css">
+<link rel="stylesheet" href="/style.css">
+<script>try { if (localStorage.getItem('launcher.ui-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}</script>
+<script src="/en.js"></script>
+<script src="/i18n.js"></script>
+</head>
+<body>
+<nav class="menubar" aria-label="เมนู">
+  <button id="newBtn" title="สร้างโปรแกรมใหม่: โฟลเดอร์ + .env + docs\start.ps1 + checklist + git"><i aria-hidden="true">+</i><span>โปรแกรมใหม่</span></button>
+  <button id="bcBtn" title="พิมพ์คำสั่งครั้งเดียว ส่งไปทุก web tab ที่เปิดอยู่ หรือเฉพาะที่เลือก"><i aria-hidden="true">➤</i><span>ส่งคำสั่ง</span></button>
+  <button id="rtBtn" title="เลือกโฟลเดอร์ที่เก็บโปรแกรม: มีได้หลายโฟลเดอร์ เปิด/ปิดได้ตลอด"><i aria-hidden="true">▤</i><span>โฟลเดอร์โปรเจกต์</span></button>
+  <button id="sbBtn" title="ดู ค้นหา และแก้ไข skill ทุกตัวที่ Claude ใช้ได้"><i aria-hidden="true">✦</i><span>Skill ทั้งหมด</span></button>
+  <button id="suBtn" class="shareonly" title="เปิดตัวติดตั้งเพื่อเพิ่มหรือเอา skill / คำสั่ง x / ตัวเลือกออก"><i aria-hidden="true">☑</i><span>ปรับตัวเลือก</span></button>
+  <button id="ubBtn" title="ใช้ /xsuperagent /xprojectmanager /xresearch ไปเท่าไร และได้ผลไหม"><i aria-hidden="true">▥</i><span>การใช้คำสั่ง</span></button>
+  <button id="hcBtn" class="co" title="ตั้งค่า Harness: settings/hooks, CLAUDE.md, skills, commands, x, notify, memory, program profiles"><i aria-hidden="true">⚙</i><span>ตั้งค่า Claude</span></button>
+  <button id="selfRestart" class="danger" title="Restart Launcher (docs\restart.ps1) — claude ทุก tab ถูกปิดแล้วเปิดใหม่ เช่นหลัง login บัญชีใหม่"><i aria-hidden="true">⟳</i><span>Restart</span></button>
+  <span class="mb-gap"></span>
+  <button id="helpBtn" title="วิดีโอสอนใช้งานและคู่มือ"><i aria-hidden="true">?</i><span>วิธีใช้</span></button>
+  <button id="langBtn" title="Switch language / เปลี่ยนภาษา"><b>EN</b></button>
+  <button id="themeBtn" title="สลับธีมมืด / สว่าง"><i aria-hidden="true">◐</i><span id="themeName">ธีมสว่าง</span></button>
+  <button id="fsDown"class="iconbtn fsbtn" title="ตัวหนังสือเล็กลง">A−</button>
+  <button id="fsUp" class="iconbtn fsbtn" title="ตัวหนังสือใหญ่ขึ้น">A+</button>
+  <button id="refresh" class="iconbtn" title="สแกนใหม่: อ่านโปรแกรม พอร์ต GitHub checklist และ DEV/PRD ใหม่ทั้งหมด (ไม่ใช่ restart — ปุ่ม Restart อยู่แถบเดียวกันนี้)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+  <button class="iconbtn info" title="สแกนลึก 3 ชั้น · ขึ้นเมื่อมี docs\start.ps1 จริง หรืออยู่ใน PORT_REGISTRY&#10;สถานะดูจาก process ที่รันจริง (start เองก็เห็น) · ชี้เมาส์ที่แถวเพื่อดูรายละเอียด"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
+</nav>
+<header class="top">
+  <div class="brand"><i>L</i><div><h1>Launcher</h1><p class="sub" id="workspace">&nbsp;</p></div></div>
+  <label class="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    <input id="q" type="search" placeholder="ค้นหาชื่อ / พอร์ต / service" autocomplete="off" spellcheck="false">
+    <kbd>/</kbd>
+  </label>
+  <div id="hdrSys" class="hdr-sys" hidden title="ค่าของทั้งเครื่อง / ทั้งบัญชี — เหมือนกันทุก tab"></div>
+  <div id="tokRate" class="tokrate" hidden></div>
+  <nav class="filters" id="filters" aria-label="กรองตามสถานะ">
+    <button data-filter="running" class="run" title="เปิดอยู่"><span class="sw"></span><span class="fl">รันอยู่</span> <b></b></button>
+    <button data-filter="issue" class="err" title="กำลังเริ่ม / Error"><span class="sw"></span><span class="fl">Error / เริ่ม</span> <b></b></button>
+    <button data-filter="git" class="git" title="มีของใหม่ยังไม่ขึ้น GitHub"><span class="sw"></span><span class="fl">ยังไม่ push</span> <b></b></button>
+    <button data-filter="grid" title="ที่เลือก / เปิดเป็น tab อยู่"><span class="fl">เป็น tab</span> <b></b></button>
+  </nav>
+  <span class="count" id="count">…</span>
+</header>
+<div id="coreBar" class="corebar" hidden></div>
+
+<main class="list">
+  <table>
+    <thead><tr>
+      <th class="c-pick" title="เลือกเปิดเป็น web tab"></th><th class="c-st" data-col="state">สถานะ</th><th data-col="name">โปรแกรม</th><th class="c-url" data-col="url">URL</th><th class="c-chips" data-col="ports">พอร์ต / dependency</th>
+      <th class="c-prog" data-col="prog" title="ความคืบหน้าจาก *_Project_Checklist.xlsx (helper อ่านให้ทุก ~60 วิ)">งาน</th><th class="c-tag" data-col="gh" title="GitHub">GH</th><th class="c-tag co" data-col="dev" title="DEV server">DEV</th><th class="c-tag co" data-col="prd" title="Production">PRD</th><th class="c-act">คำสั่ง</th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p id="empty" class="empty" hidden>ไม่พบโปรแกรมที่ตรงกับตัวกรอง</p>
+</main>
+<section id="termwrap" class="termwrap" hidden>
+  <aside id="side" class="side">
+    <div id="sideSys" class="side-sys"></div>
+    <div id="sideInfo" class="side-info"></div>
+  </aside>
+  <div id="sideSplit" class="split" title="ลากเพื่อปรับความกว้างแถบซ้าย · ดับเบิลคลิก = ค่าเริ่มต้น"></div>
+  <div id="termcol" class="termcol"></div>
+  <div id="split" class="split" title="ลากเพื่อปรับขนาด · ดับเบิลคลิก = กลับเป็น 6/10"></div>
+  <div id="webcol" class="webcol">
+    <div id="webHead" class="webhead"></div>
+    <div id="webBody" class="webbody"></div>
+  </div>
+</section>
+
+<footer class="dock">
+  <span class="lbl">web tabs <span id="gridCount">0</span></span>
+  <div class="slots" id="slots"></div>
+  <button id="gridRestore" class="ghost" hidden>Restore ล่าสุด</button>
+  <button id="gridClear" class="ghost" title="ยกเลิกที่ติ๊กไว้">ล้าง</button>
+  <button id="gridApply" class="primary" disabled>เปิด web tab</button>
+</footer>
+
+<div id="logs" class="modal" hidden>
+  <div class="modal-box">
+    <div class="modal-head">
+      <strong id="logs-title">Logs</strong>
+      <button id="logs-close" class="ghost">ปิด</button>
+    </div>
+    <div id="logs-body" class="modal-body"></div>
+  </div>
+</div>
+
+<div id="gh" class="modal" hidden>
+  <div class="modal-box gh-box">
+    <div class="modal-head">
+      <strong id="gh-title">Update to GitHub</strong>
+      <button id="gh-close" class="ghost">ปิด</button>
+    </div>
+    <div class="modal-body gh-body">
+      <div id="gh-info" class="gh-info">กำลังอ่าน…</div>
+      <label id="gh-repo-row" hidden>ชื่อ repo ใหม่ (private)
+        <input id="gh-repo" type="text" spellcheck="false">
+      </label>
+      <label>ข้อความ commit
+        <input id="gh-msg" type="text" spellcheck="false">
+      </label>
+      <div class="gh-foot">
+        <span id="gh-status" class="gh-status"></span>
+        <button id="gh-go" class="gh-go">Commit + Push</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="dp" class="modal" hidden>
+  <div class="modal-box gh-box">
+    <div class="modal-head">
+      <strong id="dp-title">Deploy</strong>
+      <button id="dp-close" class="ghost">ปิด</button>
+    </div>
+    <div class="modal-body gh-body">
+      <div id="dp-info" class="gh-info">กำลังอ่าน…</div>
+      <label>ปลายทาง
+        <select id="dp-target"></select>
+      </label>
+      <label>version
+        <input id="dp-version" type="text" spellcheck="false">
+      </label>
+      <div class="gh-foot">
+        <span id="dp-status" class="gh-status"></span>
+        <button id="dp-go" class="gh-go">สร้าง ticket</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="np" class="modal" hidden>
+  <div class="modal-box gh-box">
+    <div class="modal-head">
+      <strong>โปรแกรมใหม่</strong>
+      <button id="np-close" class="ghost">ปิด</button>
+    </div>
+    <div class="modal-body gh-body">
+      <div class="gh-info"><span>สร้างใน <b id="np-root"></b> · <span class="shareonly-in">จองพอร์ตที่ว่างให้เอง</span><span class="co">พอร์ตจองตามฝั่ง: ส่วนตัว 7000–7999 (เครื่องนี้) · บริษัท 4010–4991 (server) · ทั้งสอง = 2 block map กัน</span></span></div>
+      <label>ชื่อโปรแกรม (ชื่อโฟลเดอร์)
+        <input id="np-name" type="text" spellcheck="false" autocomplete="off" placeholder="เช่น StockCount">
+      </label>
+      <label>คำอธิบาย (ไม่ใส่ก็ได้)
+        <input id="np-desc" type="text" spellcheck="false" autocomplete="off">
+      </label>
+      <label class="np-check"><input id="np-git" type="checkbox" checked> git init + commit แรก</label>
+      <label class="np-check"><input id="np-claude" type="checkbox" checked> เปิด Claude ในโฟลเดอร์หลังสร้าง</label>
+      <div class="np-grid">
+        <label class="co">ฝั่ง
+          <select id="np-side"><option value="" selected disabled>— เลือก —</option>
+            <option value="personal">ส่วนตัว</option><option value="company">บริษัท</option>
+            <option value="both">ทั้งสอง (ส่วนตัว + บริษัท)</option></select>
+        </label>
+        <label>ที่มา
+          <select id="np-origin"><option value="" selected disabled>— เลือก —</option>
+            <option value="new">โปรแกรมใหม่</option><option value="existing">แก้โปรแกรมที่ไม่ได้เขียนเอง</option></select>
+        </label>
+        <label>โหมดเริ่ม
+          <select id="np-mode"><option value="" selected disabled>— เลือก —</option>
+            <option value="design">คุยก่อน → design (HTML)</option><option value="mockup">mockup ก่อน (HTML)</option>
+            <option value="dev">dev เลย</option></select>
+        </label>
+        <label>ภาษา (เว้นว่าง = กำหนดทีหลัง)
+          <input id="np-lang" type="text" spellcheck="false" autocomplete="off" placeholder="เช่น ts, python">
+        </label>
+      </div>
+      <div class="np-plats" id="np-plats">แพลตฟอร์ม:
+        <label><input type="checkbox" value="web"> Web</label>
+        <label><input type="checkbox" value="windows"> Windows</label>
+        <label><input type="checkbox" value="android"> Android</label>
+        <label><input type="checkbox" value="ios"> iOS</label>
+        <label><input type="checkbox" value="cli"> CLI</label>
+        <label><input type="checkbox" value="service"> Service</label>
+        <label><input type="checkbox" value="later"> กำหนดทีหลัง</label>
+      </div>
+      <label class="np-check"><input id="np-adopt" type="checkbox"> ใช้โฟลเดอร์ที่มีอยู่ (ไม่ทับไฟล์เดิม, commit เฉพาะไฟล์ที่สร้าง)</label>
+      <ul id="np-steps" class="np-steps"></ul>
+      <div class="gh-foot">
+        <span id="np-status" class="gh-status"></span>
+        <button id="np-go" class="gh-go">สร้าง</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="bc" class="modal" role="dialog" aria-modal="true" aria-labelledby="bc-title" hidden>
+  <div class="modal-box bc-box">
+    <div class="modal-head">
+      <strong id="bc-title">📣 ส่งคำสั่งไปหลายโปรแกรม</strong>
+      <button id="bc-close" class="ghost">ปิด</button>
+    </div>
+    <div class="modal-body gh-body">
+      <div>
+        <textarea id="bc-text" rows="3" spellcheck="false" autocomplete="off" aria-label="คำสั่ง" placeholder="พิมพ์คำสั่ง หรือ / เพื่อเลือกจากรายการ"></textarea>
+        <div id="bc-menu" class="tmenu" hidden></div>
+        <div class="bc-hint">รายการ /: ↑↓ เลือก · Enter หรือ Tab = เติมคำสั่งเต็ม · Enter อีกครั้ง = ส่ง · Shift+Enter = ขึ้นบรรทัดใหม่<br>หลายคำสั่ง: บรรทัดละคำสั่ง ขึ้นต้นด้วย / — ส่งทีละคำสั่ง รอคำสั่งก่อนหน้าทำงานจบก่อน</div>
+      </div>
+      <div>
+        <label class="bc-item bc-allrow"><input id="bc-all" type="checkbox"><b>ทั้งหมด</b></label>
+        <div id="bc-list" class="bc-list"></div>
+      </div>
+      <div class="gh-foot">
+        <span id="bc-status" class="gh-status" role="status"></span>
+        <button id="bc-go" class="gh-go">ส่ง</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<button id="bc-pill" class="bc-pill" hidden></button>
+
+<div id="help" class="modal" hidden>
+  <div class="modal-box help-box" role="dialog" aria-labelledby="help-title">
+    <div class="modal-head"><strong id="help-title">วิดีโอสอนใช้งาน</strong><a class="help-man" id="help-man" href="/help/manual.html" target="_blank" rel="noopener">เปิดคู่มือ</a><button id="help-close" class="ghost">ปิด</button></div>
+    <div class="help-body">
+      <div id="help-list" class="help-list"></div>
+      <div class="help-view">
+        <video id="help-video" controls playsinline preload="none"></video>
+        <div class="help-foot"><div><b id="help-name"></b><span id="help-desc"></span><span id="help-msg" class="gh-status" role="status"></span></div><button id="help-next" class="ghost">เรื่องถัดไป</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="ub" class="modal" hidden>
+  <div class="modal-box ub-box" role="dialog" aria-labelledby="ub-title">
+    <div class="modal-head"><strong id="ub-title">การใช้คำสั่ง</strong><span id="ub-msg" class="gh-status" role="status"></span><button id="ub-again" class="ghost">อ่านข้อมูลใหม่</button><button id="ub-close" class="ghost">ปิด</button></div>
+    <iframe id="ub-frame" title="การใช้คำสั่ง" hidden></iframe>
+  </div>
+</div>
+
+<div id="sb" class="modal" hidden>
+  <div class="modal-box sb-box" role="dialog" aria-labelledby="sb-title">
+    <div class="modal-head"><strong id="sb-title">Skill ทั้งหมด</strong><button id="sb-close" class="ghost">ปิด</button></div>
+    <div class="sb-body">
+      <div class="sb-side">
+        <div class="sb-find"><input id="sb-q" type="search" placeholder="ค้นหาชื่อหรือคำอธิบาย" aria-label="ค้นหา skill" autocomplete="off" spellcheck="false">
+          <div><select id="sb-group" aria-label="กลุ่ม"><option value="">ทุกกลุ่ม</option></select><span id="sb-count"></span></div></div>
+        <div id="sb-list" class="sb-list"></div>
+      </div>
+      <div class="sb-edit">
+        <div class="sb-top"><b id="sb-name"></b><span id="sb-path"></span></div>
+        <textarea id="sb-text" spellcheck="false" aria-label="เนื้อหา skill" disabled></textarea>
+        <div class="sb-foot"><span id="sb-msg" class="gh-status" role="status"></span><button id="sb-reset" class="ghost" hidden title="กลับไปใช้ฉบับก่อนแก้ครั้งแรก">ใช้ฉบับเดิม</button><button id="sb-undo" class="ghost" disabled>ยกเลิกที่แก้</button><button id="sb-save" class="gh-go" disabled>บันทึก</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="rt" class="modal" hidden>
+  <div class="modal-box rt-box" role="dialog" aria-labelledby="rt-title">
+    <div class="modal-head"><strong id="rt-title">โฟลเดอร์โปรเจกต์</strong><button id="rt-close" class="ghost">ปิด</button></div>
+    <div class="modal-body">
+      <p class="hc-note">ติ๊ก = แสดงโปรแกรมในโฟลเดอร์นั้น · โปรแกรมใหม่สร้างในโฟลเดอร์หลัก · ที่นี่ไม่ลบไฟล์ใด ๆ</p>
+      <div id="rt-list" class="rt-list"></div>
+      <h4>เพิ่มโฟลเดอร์</h4>
+      <div class="rt-pick"><input id="rt-path" type="text" spellcheck="false" aria-label="ที่อยู่โฟลเดอร์" placeholder="เช่น D:\Work"><button id="rt-go" class="ghost">ไปที่นี่</button><button id="rt-add" class="gh-go">เพิ่มโฟลเดอร์นี้</button></div>
+      <div id="rt-dirs" class="rt-dirs"></div>
+      <span id="rt-status" class="gh-status" role="status"></span>
+    </div>
+  </div>
+</div>
+
+<div id="hc" class="modal" hidden>
+  <div class="modal-box hc-box">
+    <div class="modal-head">
+      <strong>ตั้งค่า Harness</strong>
+      <span class="hc-path" id="hc-path"></span>
+      <button id="hc-close" class="ghost">ปิด</button>
+    </div>
+    <div class="hc-body">
+      <nav class="hc-list" id="hc-list" aria-label="รายการ config"></nav>
+      <section class="hc-main">
+        <div class="hc-note" id="hc-note">เลือกรายการทางซ้าย · แก้ → ดู diff → บันทึก (backup ทุกครั้ง, ไม่มีการลบ, token/secret ถูกซ่อน)</div>
+        <div class="hc-hooks" id="hc-hooks" hidden></div>
+        <div class="hc-profile" id="hc-profile" hidden>
+          <select id="hc-pdir"></select>
+          <input id="hc-pair" type="text" spellcheck="false" placeholder="เช่น lang=ts,python  หรือ platforms=web,android  หรือ mode=dev">
+          <button id="hc-pset" class="gh-go">ตั้งค่า</button>
+        </div>
+        <textarea id="hc-text" class="hc-text" spellcheck="false" disabled></textarea>
+        <pre id="hc-diff" class="hc-diff" hidden></pre>
+        <div class="gh-foot">
+          <span id="hc-status" class="gh-status"></span>
+          <button id="hc-reload" class="ghost">โหลดใหม่</button>
+          <button id="hc-diffbtn" class="ghost" disabled>ดู diff</button>
+          <button id="hc-save" class="gh-go" disabled>บันทึก</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script src="/vendor/xterm.js"></script>
+<script src="/vendor/addon-fit.js"></script>
+<script src="/vendor/addon-unicode11.js"></script>
+<script src="/voice.js"></script>
+<script src="/jobpick.js"></script>
+<script src="/webterm.js"></script>
+<script src="/flowview.js"></script>
+<script src="/termview.js"></script>
+<script src="/app.js"></script>
+<script src="/broadcast.js"></script>
+<script src="/harness.js"></script>
+<script src="/help.js"></script>
+<script src="/skills.js"></script>
+<script src="/usage.js"></script>
+<script src="/tokenrate.js"></script>
+<script src="/roots.js"></script>
+</body>
+</html>

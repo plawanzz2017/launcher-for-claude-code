@@ -1,21 +1,31 @@
 # Launcher 1.0.0
 
-หน้าเว็บในเครื่องที่รวมทุกโปรแกรมของคุณ: เปิด/ปิด ดู log และใช้ Claude Code เป็น tab พร้อม skill 561 ตัวและคำสั่ง x
-ใช้บน Windows 10/11 และต้องมีบัญชี Claude ของคุณเอง
+ผมทำโปรแกรมชื่อ Launcher ไว้ใช้เองทุกวัน ตอนนี้แจกทั้งโปรแกรมและ source code ให้ลองกันได้แล้วครับ
 
-**English:** one page on your own Windows PC for all your programs: start and stop them, read their logs, and use Claude Code in tabs, with 561 skills and x commands. Unzip, double-click `setup.cmd` and follow the page (if Windows says the publisher is unknown, press Run). You need your own Claude account. `MANUAL.html` has the full guide with videos. The installer and the program follow your browser language (Thai / English), with a button to switch.
+มันคือหน้าเว็บในเครื่องเราเอง ที่รวมทุกโปรแกรมที่กำลังทำไว้หน้าเดียว แล้วใช้ Claude Code เป็น tab ได้เลย พร้อม skill 561 ตัวและคำสั่ง x
+
+ใช้กับ Windows 10/11 และต้องมีบัญชี Claude ของตัวเอง มีคู่มือกับวิดีโอทั้งไทยและอังกฤษ ถ้าติดตรงไหน แจ้งได้ที่แท็บ Issues
+
+**English:** I built Launcher for my own daily work, and you can try it now, source included. It is one page on your own Windows PC for all your programs: start and stop them, read their logs, and use Claude Code in tabs, with 561 skills and x commands. Unzip, double-click `setup.cmd` and follow the page (if Windows says the publisher is unknown, press Run). You need your own Claude account. `MANUAL.html` has the full guide with videos. The installer and the program follow your browser language (Thai / English), with a button to switch.
+
+## อ่านก่อนโหลด / Read before you download
+- **ไม่เหมาะให้มือใหม่เอาไปใช้กับงานจริง** แต่เอา source ไปศึกษาและแก้ไขเองได้เต็มที่ · *Not meant for beginners to use on real work, but the source is yours to study and change*
+- **ใช้ฟรี แต่ใช้ด้วยความเสี่ยงของตัวเอง** ถ้าเกิดความเสียหายผมไม่รับผิดชอบ ควร backup งานก่อนใช้ · *Free, as is: I take no responsibility for any damage, so back up first*
+- **ห้ามนำไปขายหรือเผยแพร่ต่อเพื่อหากำไร** · *Do not sell it or pass it on for profit*
 
 ### [⬇ ดาวน์โหลด / Download launcher.zip](../../releases/latest/download/launcher.zip)
 รุ่นล่าสุด ประมาณ 19 MB แตก ZIP แล้วดับเบิลคลิก `setup.cmd` · *Latest version, about 19 MB: unzip, then double-click `setup.cmd`*
 
+**[📊 ผลวัดของแต่ละแบบ / Measured results: RESULTS.html](../../releases/latest/download/RESULTS.html)** หน้าเดียว โหลดแล้วเปิดใน browser ได้เลย · *one page, download it and open it in your browser*
+
 ![หน้าแรกของ Launcher](Launcher/web/help/img-main.jpg)
 
-## ทำอะไรได้ / What it does
-- **ทุกโปรแกรมในหน้าเดียว** เปิด/ปิด ดู log สร้างโปรแกรมใหม่พร้อมพอร์ตและ checklist · *All programs on one page: start, stop, logs, new ones with ports and a checklist*
-- **Claude Code เป็น tab** ตอบคำถามด้วยปุ่ม แนบรูป ไทยและอังกฤษ · *Claude Code in tabs: answer its questions with buttons, attach pictures, Thai and English*
-- **หน้า Flow สด** เห็นว่า agent ไหนทำอะไรอยู่ · *Live Flow page: which agent is doing what*
-- **งานยาวๆ ด้วยปุ่มเดียว** Claude ทำจนจบ บทสนทนายาวเกินก็ย่อแล้วทำต่อเอง · *Long runs with one button: Claude goes on by itself after the conversation was summarised*
-- **ตัวกันลบ** Claude ลบไฟล์ไม่ได้ถ้าคุณไม่ได้พิมพ์คำยืนยันของคุณเอง · *Deletion guard with your own confirmation word*
+## สิ่งที่ผมใช้บ่อยที่สุด / What I use most
+- **ทุกโปรแกรมในหน้าเดียว** เปิด ปิด ดู log ไม่มีหน้าต่างดำเต็มจอ สร้างโปรแกรมใหม่พร้อมพอร์ตและ checklist · *All programs on one page: start, stop, logs, new ones with ports and a checklist*
+- **Claude Code เป็น tab** Claude ถามอะไรก็กดปุ่มตอบ ไม่ต้องอ่านใน terminal แนบรูปได้ · *Claude Code in tabs: answer its questions with buttons, attach pictures, Thai and English*
+- **หน้า Flow** เห็นสดๆ ว่า agent ตัวไหนทำอะไรอยู่ · *Live Flow page: which agent is doing what*
+- **งานยาวๆ ด้วยปุ่มเดียว** แล้วกลับมาดูผลทีหลัง บทสนทนายาวเกิน Claude ก็ย่อแล้วทำต่อเอง · *Long runs with one button: Claude goes on by itself after the conversation was summarised*
+- **ตัวกันลบ** หยุดคำสั่งลบของ Claude จนกว่าคุณจะพิมพ์คำยืนยันของคุณเอง กันพลาดได้ แต่ยังควรมี backup · *Deletion guard with your own confirmation word*
 - **นับการใช้คำสั่ง** token และเวลาจริงของคุณ · *Command usage: your own tokens and minutes*
 
 ![หน้า Flow](Launcher/web/help/7-flow.jpg)
@@ -30,7 +40,7 @@
 | สั่ง Claude ตรงๆ / Claude directly | 16.1 min | 0.86 M | $3.45 | 4, 3 |
 
 \* วัดกับอีกโจทย์หนึ่ง (หน้ารายงาน) 2 รอบ · *measured with another order (a report page), two rounds*
-แต่ละช่องทำครั้งเดียว ใช้เป็นแนวทาง ไม่ใช่ข้อสรุป ตารางเต็มและงานค้นคว้าอยู่ใน `MANUAL.html` หัวข้อผลทดลอง · *Each cell was run once: a guide, not proof. Full tables, research included, are in `MANUAL.html`.*
+แต่ละช่องทำครั้งเดียว ใช้เป็นแนวทาง ไม่ใช่ข้อสรุป ตารางเต็มและงานค้นคว้าอยู่ใน `RESULTS.html` · *Each cell was run once: a guide, not proof. Full tables, research included, are in `RESULTS.html`.*
 
 ## ติดตั้ง
 1. [ดาวน์โหลด ZIP](../../releases/latest/download/launcher.zip) แล้วแตกไฟล์ หรือใช้ `git clone` จากนั้นดับเบิลคลิก `setup.cmd` ถ้า Windows ถามว่าไม่รู้จักผู้เผยแพร่ ให้กด Run

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Launcher: ผลทดลองของแต่ละแบบ / Measured results</title>
+<style>
+:root { color-scheme: light dark; --bg: #fbfcfb; --text: #17211b; --muted: #57635b; --line: #dbe3dd; --soft: #eef4f0; --green: #0d7a3e; --warn: #8a5200; --warnbg: #fdf3e1; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0d1210; --text: #e6ece8; --muted: #9aa8a0; --line: #26312b; --soft: #151d19; --green: #45d68a; --warn: #f0b95c; --warnbg: #241c0f; } }
+* { box-sizing: border-box; }
+body { margin: 0; font: 17px/1.75 "Leelawadee UI", "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); }
+.wrap { display: grid; grid-template-columns: 250px minmax(0, 780px); gap: 56px; max-width: 1160px; margin: 0 auto; padding: 40px 24px 100px; }
+nav { position: sticky; top: 24px; align-self: start; max-height: calc(100vh - 48px); overflow: auto; font-size: 15px; }
+nav b { display: block; margin: 0 0 6px; } nav a { display: block; padding: 4px 0; color: var(--muted); text-decoration: none; } nav a:hover { color: var(--green); }
+nav b + a { margin-top: 0; } nav b:not(:first-child) { margin-top: 20px; }
+h1 { font-size: 34px; line-height: 1.3; margin: 0 0 8px; } h2 { font-size: 25px; line-height: 1.4; margin: 64px 0 12px; scroll-margin-top: 20px; } h3 { font-size: 19px; margin: 32px 0 6px; }
+p { margin: 0 0 14px; } .lead { color: var(--muted); font-size: 18px; } li { margin: 5px 0; } ol, ul { padding-left: 26px; }
+a { color: var(--green); } code { font: 14.5px/1.5 "Cascadia Mono", Consolas, monospace; background: var(--soft); padding: 2px 6px; border-radius: 4px; overflow-wrap: anywhere; }
+table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 16px; } th, td { text-align: left; vertical-align: top; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); } th { font-weight: 600; color: var(--muted); }
+figure { margin: 22px 0; } figure img, video { display: block; width: 100%; border: 1px solid var(--line); border-radius: 6px; } figcaption { color: var(--muted); font-size: 15px; margin-top: 6px; }
+.note { background: var(--warnbg); color: var(--warn); padding: 12px 16px; border-radius: 6px; margin: 16px 0; }
+details { border-bottom: 1px solid var(--line); padding: 12px 0; } summary { cursor: pointer; font-weight: 600; } details p, details ol, details ul { margin-top: 10px; }
+@media (max-width: 860px) { .wrap { display: block; padding: 24px 18px 80px; } nav { position: static; max-height: none; margin-bottom: 32px; } .scroll { overflow-x: auto; } }
+@media print { nav, video { display: none; } .wrap { display: block; } }
+main { max-width: 980px; margin: 0 auto; padding: 32px 24px 80px; } main h2 { margin-top: 24px; } .scroll { overflow-x: auto; }
+html[lang=th] .en, html[lang=en] .th { display: none; }
+</style>
+<script>if (!/^th/i.test(navigator.language)) document.documentElement.lang = "en"</script>
+</head>
+<body>
+<main>
+<p><a class="th" href="#" onclick="document.documentElement.lang = 'en'; return false">English</a><a class="en" href="#" onclick="document.documentElement.lang = 'th'; return false">ไทย</a></p>
+<div class="th">
+<h2>ผลทดลองของแต่ละแบบ</h2>
+<p>ผู้ทำ Launcher ให้แต่ละแบบทำงานจากใบสั่งเดียวกันเมื่อ 31 ธ.ค. 2026 แล้วตรวจด้วยเฉลยชุดเดียวกัน ตัวเลือกที่กดไว้ให้ในปุ่ม 🧭 มาจากผลนี้</p>
+<h3>งานเขียนโปรแกรม</h3>
+<p>ทั้งสามแบบคิดเลขถูกเท่ากันทุกรอบ ต่างกันที่ราคาและความทนต่อข้อมูลแปลก</p>
+<div class="scroll"><table>
+<tr><th>งาน</th><th>ทำคนเดียว มีผู้ตรวจ<br><code>/xsuperagent</code></th><th>ทีมโปรแกรม<br><code>/xprojectmanager</code></th><th>สั่ง Claude ตรง ๆ</th></tr>
+<tr><td>หน้ารายงาน รอบ 1</td><td>13.1 นาที · 0.87 ล้าน · $3.58</td><td>21.3 นาที · 1.78 ล้าน · $7.45</td><td>10.4 นาที · 0.59 ล้าน · $2.36</td></tr>
+<tr><td>หน้ารายงาน รอบ 2</td><td>22.0 นาที · 0.74 ล้าน · $2.98</td><td>37.3 นาที · 1.48 ล้าน · $6.04</td><td>26.9 นาที · 0.74 ล้าน · $2.96</td></tr>
+<tr><td>โปรแกรมวางแผนวัตถุดิบ</td><td>15.8 นาที · 0.91 ล้าน · $3.68</td><td>28.6 นาที · 1.66 ล้าน · $6.75</td><td>16.1 นาที · 0.86 ล้าน · $3.45</td></tr>
+<tr><td>ข้อมูลผิดปกติ 24 แบบ (หน้ารายงาน)</td><td>ล้ม 1 และ 2 แบบ</td><td>ไม่ล้มเลย</td><td>ล้ม 4 และ 3 แบบ</td></tr>
+<tr><td>test ที่เขียนมาให้ (รอบ 2 และโปรแกรมวางแผน)</td><td>12 และ 19</td><td>57 และ 67</td><td>11 และ 46</td></tr>
+</table></div>
+<ul>
+<li><b>งานทั่วไปที่บอกผลลัพธ์ได้ชัด:</b> ใช้ <code>/xsuperagent</code> ราคาใกล้กับสั่งตรง ๆ และมีคนอ่านงานซ้ำ</li>
+<li><b>โปรแกรมที่คนอื่นใช้ หรือรับไฟล์จากคนอื่น:</b> ใช้ <code>/xprojectmanager</code> แพงกว่าราว 2 เท่า แต่ทนข้อมูลแปลกที่สุด</li>
+</ul>
+<h3>งานค้นคว้า</h3>
+<p>ทุกแบบแนะนำทางเลือกเดียวกัน คะแนนมาจากผู้ตรวจ 2 ตัวที่ไม่รู้ว่าใครเขียน</p>
+<div class="scroll"><table>
+<tr><th>คำถาม</th><th><code>/xresearch</code> เร็ว</th><th><code>/xresearch</code> ปกติ</th><th>ถาม Claude ตรง ๆ</th></tr>
+<tr><td>แผนย้ายเครื่อง server (เต็ม 24)</td><td>21.5 และ 22<br>7.0 นาที · 0.60 ล้าน · $2.61</td><td>22.5 และ 23<br>23.5 นาที · 3.74 ล้าน · $15.66</td><td>23 และ 23<br>7.5 นาที · 0.60 ล้าน · $2.44</td></tr>
+<tr><td>เก็บข้อมูลเป็น JSON หรือ SQLite (เต็ม 20) ครั้งที่ 1</td><td>18.5 และ 18.5<br>16.1 นาที · 0.78 ล้าน · $3.28</td><td>ไม่ได้ทดลอง</td><td>18.5 และ 18<br>12.5 นาที · 0.35 ล้าน · $1.39</td></tr>
+<tr><td>คำถามเดียวกัน ครั้งที่ 2</td><td>18.5 และ 18<br>7.8 นาที · 0.60 ล้าน · $2.58</td><td>ไม่ได้ทดลอง</td><td>ไม่ได้ทดลอง</td></tr>
+</table></div>
+<ul>
+<li><b>ใช้เองวันนี้:</b> ถาม Claude ตรง ๆ คะแนนเท่ากันในราคาที่ต่ำกว่าหรือเท่ากัน</li>
+<li><b>จะส่งต่อให้คนอื่น:</b> ใช้ <code>/xresearch</code> แบบเร็ว ทุกข้อย้อนถึงแหล่งได้และมีคนตรวจแหล่งซ้ำ</li>
+</ul>
+<div class="note"><b>อ่านผลนี้อย่างระวัง:</b> แต่ละช่องทดลองครั้งเดียว ส่วนต่างเล็ก ๆ จึงสรุปไม่ได้ และเครื่องมีงานอื่นรันอยู่ด้วย ให้ดู token มากกว่าเวลา <code>/xsuperagent</code> ที่คุณได้คือตัวเดียวกับที่วัด ตัดเฉพาะส่วนที่ใช้ได้แค่กับเครื่องของผู้ทำออก ส่วน <code>/xprojectmanager</code> และ <code>/xresearch</code> ในชุดนี้เบากว่าตัวที่วัด ตัวเลขของสองคำสั่งนี้จึงเป็นแนวทางเท่านั้น</div>
+<p>"ล้าน" คือ token รวมของทุก agent เทียบเป็น input token ของ Claude Opus 5.6 ส่วนราคาเป็นค่าที่ Claude Code แสดง ผู้ใช้แบบสมาชิกไม่ได้จ่ายตามนี้</p>
+</div>
+<div class="en" lang="en">
+<h2>Measured results of each way</h2>
+<p>On 31 Dec 2026 the maker of Launcher gave each way the same written order and checked the work against the same answers. What the 🧭 button has chosen for you comes from this.</p>
+<h3>Programming</h3>
+<p>All three got every figure right in every round. They differ in price and in how they stand up to odd data.</p>
+<div class="scroll"><table>
+<tr><th>Work</th><th>One worker, checked<br><code>/xsuperagent</code></th><th>Programming team<br><code>/xprojectmanager</code></th><th>Ask Claude directly</th></tr>
+<tr><td>Report page, round 1</td><td>13.1 min · 0.87 M · $3.58</td><td>21.3 min · 1.78 M · $7.45</td><td>10.4 min · 0.59 M · $2.36</td></tr>
+<tr><td>Report page, round 2</td><td>22.0 min · 0.74 M · $2.98</td><td>37.3 min · 1.48 M · $6.04</td><td>26.9 min · 0.74 M · $2.96</td></tr>
+<tr><td>Material planning program</td><td>15.8 min · 0.91 M · $3.68</td><td>28.6 min · 1.66 M · $6.75</td><td>16.1 min · 0.86 M · $3.45</td></tr>
+<tr><td>24 kinds of broken data (report page)</td><td>failed on 1 and 2</td><td>never failed</td><td>failed on 4 and 3</td></tr>
+<tr><td>Tests written (round 2 and planning program)</td><td>12 and 19</td><td>57 and 67</td><td>11 and 46</td></tr>
+</table></div>
+<ul>
+<li><b>Everyday work with a clear result:</b> <code>/xsuperagent</code>. It costs about the same as asking directly, and somebody reads the work again</li>
+<li><b>Programs others use, or files from others:</b> <code>/xprojectmanager</code>. About twice the price, but the best with odd data</li>
+</ul>
+<h3>Research</h3>
+<p>All of them recommended the same choice. The marks come from two reviewers who did not know who wrote what.</p>
+<div class="scroll"><table>
+<tr><th>Question</th><th><code>/xresearch</code> quick</th><th><code>/xresearch</code> normal</th><th>Ask Claude directly</th></tr>
+<tr><td>Plan to move old servers (out of 24)</td><td>21.5 and 22<br>7.0 min · 0.60 M · $2.61</td><td>22.5 and 23<br>23.5 min · 3.74 M · $15.66</td><td>23 and 23<br>7.5 min · 0.60 M · $2.44</td></tr>
+<tr><td>Keep data as JSON or SQLite (out of 20), first run</td><td>18.5 and 18.5<br>16.1 min · 0.78 M · $3.28</td><td>not tried</td><td>18.5 and 18<br>12.5 min · 0.35 M · $1.39</td></tr>
+<tr><td>The same question, second run</td><td>18.5 and 18<br>7.8 min · 0.60 M · $2.58</td><td>not tried</td><td>not tried</td></tr>
+</table></div>
+<ul>
+<li><b>For yourself today:</b> ask Claude directly. Same marks for the same or a lower price</li>
+<li><b>To pass on to others:</b> <code>/xresearch</code> quick. Every point leads back to its source, and somebody checks the sources again</li>
+</ul>
+<div class="note"><b>Read this with care:</b> each cell was run once, so small differences prove nothing, and the PC was busy with other work: look at tokens rather than time. Your <code>/xsuperagent</code> is the one that was measured, without the parts that only fit the maker's PC. The <code>/xprojectmanager</code> and <code>/xresearch</code> you have are lighter than the ones measured, so their figures are only a guide.</div>
+<p>"M" is million tokens of all agents together, converted to input tokens of Claude Opus 5.6. Prices are what Claude Code shows; subscribers do not pay per token.</p>
+</div>
+</main>
+</body>
+</html>

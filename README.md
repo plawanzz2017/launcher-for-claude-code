@@ -12,6 +12,7 @@
 - **ไม่เหมาะให้มือใหม่เอาไปใช้กับงานจริง** แต่เอา source ไปศึกษาและแก้ไขเองได้เต็มที่ · *Not meant for beginners to use on real work, but the source is yours to study and change*
 - **ใช้ฟรี แต่ใช้ด้วยความเสี่ยงของตัวเอง** ถ้าเกิดความเสียหายผมไม่รับผิดชอบ ควร backup งานก่อนใช้ · *Free, as is: I take no responsibility for any damage, so back up first*
 - **ห้ามนำไปขายหรือเผยแพร่ต่อเพื่อหากำไร** · *Do not sell it or pass it on for profit*
+- **เครดิต:** แนวคิดและไอเดียบางส่วนได้มาจากนายอาร์ม · *Credit: some of the concepts and ideas come from Nai Arm*
 
 ### [⬇ ดาวน์โหลด / Download launcher.zip](../../releases/latest/download/launcher.zip)
 รุ่นล่าสุด ประมาณ 19 MB แตก ZIP แล้วดับเบิลคลิก `setup.cmd` · *Latest version, about 19 MB: unzip, then double-click `setup.cmd`*

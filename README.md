@@ -5,6 +5,9 @@
 
 **English:** one page on your own Windows PC for all your programs: start and stop them, read their logs, and use Claude Code in tabs, with 561 skills and x commands. Unzip, double-click `setup.cmd` and follow the page (if Windows says the publisher is unknown, press Run). You need your own Claude account. `MANUAL.html` has the full guide with videos. The installer and the program follow your browser language (Thai / English), with a button to switch.
 
+### [⬇ ดาวน์โหลด / Download launcher.zip](../../releases/latest/download/launcher.zip)
+รุ่นล่าสุด ประมาณ 19 MB แตก ZIP แล้วดับเบิลคลิก `setup.cmd` · *Latest version, about 19 MB: unzip, then double-click `setup.cmd`*
+
 ![หน้าแรกของ Launcher](Launcher/web/help/img-main.jpg)
 
 ## ทำอะไรได้ / What it does
@@ -30,7 +33,7 @@
 แต่ละช่องทำครั้งเดียว ใช้เป็นแนวทาง ไม่ใช่ข้อสรุป ตารางเต็มและงานค้นคว้าอยู่ใน `MANUAL.html` หัวข้อผลทดลอง · *Each cell was run once: a guide, not proof. Full tables, research included, are in `MANUAL.html`.*
 
 ## ติดตั้ง
-1. แตก ZIP หรือ `git clone` แล้วดับเบิลคลิก `setup.cmd` ถ้า Windows ถามว่าไม่รู้จักผู้เผยแพร่ ให้กด Run
+1. [ดาวน์โหลด ZIP](../../releases/latest/download/launcher.zip) แล้วแตกไฟล์ หรือใช้ `git clone` จากนั้นดับเบิลคลิก `setup.cmd` ถ้า Windows ถามว่าไม่รู้จักผู้เผยแพร่ ให้กด Run
 2. ทำตามหน้าเว็บ: เลือกโฟลเดอร์ติดตั้ง โฟลเดอร์โปรเจกต์ ตัวเลือก skill และการลบ
 3. เปิดจาก Start Menu พิมพ์ `Launcher`
 
@@ -59,3 +62,7 @@
 รัน test: `.venv\Scripts\python -m pip install pytest` แล้ว `.venv\Scripts\python -m pytest Launcher\tests`
 
 ปลอดภัย: เซิร์ฟเวอร์ฟังเฉพาะ `127.0.0.1` และไม่มีระบบ login อย่าเปิดให้เครื่องอื่นเข้า
+
+## เงื่อนไขการใช้ / License
+ใช้ แก้ และแจกต่อได้ฟรีเมื่อไม่ใช่เพื่อการค้า (PolyForm Noncommercial 1.0.0 ใน `LICENSE.md`) · *Free to use, change and share for noncommercial purposes.*
+ไม่เกี่ยวข้องกับ Anthropic และไม่มี Claude Code รวมมาให้ · *Not affiliated with Anthropic; Claude Code is not included.* (`THIRD-PARTY.md`)
